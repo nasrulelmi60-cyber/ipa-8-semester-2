@@ -1,0 +1,1636 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Virtual Lab IPA Kelas 8 Semester 2 - Kurikulum Merdeka</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Plus Jakarta Sans (Modern, Ceria, Ramah Pelajar) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+          },
+          colors: {
+            fisika: { 50: '#ecfeff', 100: '#cffafe', 500: '#06b6d4', 600: '#0891b2', 700: '#0e7490' },
+            kimia: { 50: '#ecfdf5', 100: '#d1fae5', 500: '#10b981', 600: '#059669', 700: '#047857' },
+            bumi: { 50: '#fffbeb', 100: '#fef3c7', 500: '#f59e0b', 600: '#d97706', 700: '#b45309' },
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    body { font-family: 'Plus Jakarta Sans', sans-serif; }
+    canvas { display: block; width: 100%; border-radius: 1rem; }
+    .glass-card { backdrop-filter: blur(10px); }
+    .tab-active-fisika { background: linear-gradient(135deg, #06b6d4, #0284c7); color: #fff; box-shadow: 0 8px 20px -6px rgba(6,182,212,0.5); }
+    .tab-active-kimia { background: linear-gradient(135deg, #10b981, #059669); color: #fff; box-shadow: 0 8px 20px -6px rgba(16,185,129,0.5); }
+    .tab-active-bumi { background: linear-gradient(135deg, #f59e0b, #ea580c); color: #fff; box-shadow: 0 8px 20px -6px rgba(245,158,11,0.5); }
+    .fade-in { animation: fadeIn 0.25s ease-out; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+    /* Custom scrollbar */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: rgba(148,163,184,0.4); border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(148,163,184,0.7); }
+    @media print {
+      .no-print { display: none !important; }
+      body { background: white !important; color: black !important; }
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-900 dark:text-slate-100 transition-colors duration-300 min-h-screen flex flex-col">
+
+  <!-- TOAST NOTIFICATION -->
+  <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 max-w-xs w-full pointer-events-none no-print"></div>
+
+  <!-- HEADER UTAMA -->
+  <header class="sticky top-0 z-40 bg-white/90 dark:bg-slate-900/90 glass-card border-b border-slate-200 dark:border-slate-800 no-print">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex items-center justify-between gap-3">
+      <!-- Logo -->
+      <div class="flex items-center gap-3 cursor-pointer" onclick="switchView('lobby')">
+        <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-cyan-500 via-emerald-500 to-amber-500 flex items-center justify-center text-white text-xl shadow-md">
+          🔬
+        </div>
+        <div>
+          <h1 class="font-extrabold text-base sm:text-lg leading-tight tracking-tight">Virtual Lab <span class="text-cyan-600 dark:text-cyan-400">IPA 8</span></h1>
+          <p class="text-[11px] font-medium text-slate-500 dark:text-slate-400">Semester 2 • Pengembang: <span class="font-bold text-slate-700 dark:text-slate-200">Nasrul Elmi, M.Pd.</span></p>
+        </div>
+      </div>
+
+      <!-- Status XP & Level (Desktop) -->
+      <div class="hidden md:flex items-center gap-3 bg-slate-100 dark:bg-slate-800 px-3 py-1.5 rounded-2xl border border-slate-200 dark:border-slate-700">
+        <div class="text-xs font-bold text-amber-600 dark:text-amber-400 flex items-center gap-1">
+          ⭐ <span id="header-xp">0</span> XP
+        </div>
+        <div class="w-24 h-2 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden">
+          <div id="header-xp-bar" class="h-full bg-gradient-to-r from-amber-400 to-orange-500 transition-all duration-500" style="width: 0%"></div>
+        </div>
+        <span class="text-xs font-bold text-slate-600 dark:text-slate-300">Lv. <span id="header-level">1</span></span>
+      </div>
+
+      <!-- Tombol Aksi Header -->
+      <div class="flex items-center gap-2">
+        <button onclick="openRumusModal()" title="Rumus Cepat & Kalkulator" class="px-3 py-2 rounded-xl bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-900/40 dark:hover:bg-indigo-900/60 text-indigo-700 dark:text-indigo-300 text-xs font-bold flex items-center gap-1.5 transition">
+          <span>📐</span> <span class="hidden sm:inline">Rumus Cepat</span>
+        </button>
+        <button id="btn-mute" onclick="toggleAudioMute()" title="Aktifkan/Matikan Suara" class="px-3 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-700 dark:text-slate-200 text-xs font-bold flex items-center gap-1.5 transition">
+          <span id="mute-icon">🔊</span> <span class="hidden sm:inline" id="mute-text">Suara On</span>
+        </button>
+        <button onclick="toggleTheme()" title="Mode Gelap/Terang" class="p-2 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 transition">
+          <span id="theme-icon">🌙</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Navigasi Utama -->
+    <div class="max-w-7xl mx-auto px-4 pb-2 flex items-center gap-2 overflow-x-auto no-scrollbar">
+      <button data-nav="lobby" onclick="switchView('lobby')" class="nav-btn px-3.5 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition bg-slate-900 text-white dark:bg-white dark:text-slate-900">🏠 Beranda</button>
+      <button data-nav="fisika" onclick="switchView('fisika')" class="nav-btn px-3.5 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-cyan-50 dark:hover:bg-cyan-900/30">🌊 Lab Fisika</button>
+      <button data-nav="kimia" onclick="switchView('kimia')" class="nav-btn px-3.5 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-emerald-50 dark:hover:bg-emerald-900/30">🧪 Lab Kimia</button>
+      <button data-nav="bumi" onclick="switchView('bumi')" class="nav-btn px-3.5 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-amber-50 dark:hover:bg-amber-900/30">🌋 Lab Kebumian</button>
+      <button data-nav="misi" onclick="switchView('misi')" class="nav-btn px-3.5 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-purple-50 dark:hover:bg-purple-900/30">🎯 Misi & XP</button>
+      <button data-nav="jurnal" onclick="switchView('jurnal')" class="nav-btn px-3.5 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-rose-50 dark:hover:bg-rose-900/30">📓 Catatan Lab (<span id="nav-jurnal-count">0</span>)</button>
+    </div>
+  </header>
+
+  <!-- KONTEN UTAMA -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 py-6">
+
+    <!-- ==================== VIEW 1: BERANDA (LAB LOBBY) ==================== -->
+    <section id="view-lobby" class="fade-in space-y-6">
+      <!-- Hero Banner -->
+      <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-cyan-600 via-teal-600 to-emerald-600 text-white p-6 sm:p-8 shadow-xl">
+        <div class="absolute -right-10 -top-10 w-64 h-64 bg-white/10 rounded-full blur-2xl"></div>
+        <div class="absolute -left-10 -bottom-10 w-56 h-56 bg-amber-300/20 rounded-full blur-2xl"></div>
+        <div class="relative z-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-6">
+          <div class="max-w-2xl">
+            <span class="inline-block px-3 py-1 rounded-full bg-white/20 text-xs font-bold mb-3">🚀 Praktikum Interaktif Kelas 8 • Semester 2</span>
+            <h2 class="text-2xl sm:text-4xl font-extrabold leading-tight mb-2">Selamat Datang di Lab Sains Digital!</h2>
+            <p class="text-cyan-50 text-sm sm:text-base leading-relaxed">
+              Eksperimen seru langsung dari layar! Uji ayunan bandul, dengarkan frekuensi gelombang, pisahkan campuran kimia, rakit molekul, hingga picu gempa tektonik secara aman dan menyenangkan.
+            </p>
+            <div class="mt-4 inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-black/15 border border-white/20 text-xs font-semibold">
+              <span>👨‍🏫</span> Dikembangkan oleh: <span class="font-extrabold text-amber-300">Nasrul Elmi, M.Pd.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3 Kartu Laboratorium Utama -->
+      <div>
+        <h3 class="text-lg font-extrabold mb-3 flex items-center gap-2">🧪 Pilih Ruangan Laboratorium</h3>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+          <!-- Kartu Fisika -->
+          <div onclick="switchView('fisika')" class="group cursor-pointer rounded-3xl bg-white dark:bg-slate-800 border-2 border-cyan-100 dark:border-cyan-900/50 hover:border-cyan-400 p-6 shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col justify-between">
+            <div>
+              <div class="w-14 h-14 rounded-2xl bg-cyan-100 dark:bg-cyan-900/50 text-cyan-600 dark:text-cyan-400 flex items-center justify-center text-3xl mb-4 group-hover:scale-110 transition">🌊</div>
+              <span class="text-[11px] font-bold uppercase tracking-wider text-cyan-600 dark:text-cyan-400">Bab 4 • Fisika</span>
+              <h4 class="text-xl font-extrabold mt-1 mb-2">Getaran, Gelombang & Cahaya</h4>
+              <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed mb-4">
+                Praktikum Ayunan Bandul, Gelombang Transversal & Longitudinal (dengan audio frekuensi), serta Laboratorium Optik Cermin & Lensa.
+              </p>
+            </div>
+            <div class="flex items-center justify-between pt-3 border-t border-slate-100 dark:border-slate-700">
+              <span class="text-xs font-bold text-slate-600 dark:text-slate-300">3 Simulasi Aktif</span>
+              <span class="text-cyan-600 dark:text-cyan-400 font-bold text-sm group-hover:translate-x-1 transition">Masuk Lab →</span>
+            </div>
+          </div>
+
+          <!-- Kartu Kimia -->
+          <div onclick="switchView('kimia')" class="group cursor-pointer rounded-3xl bg-white dark:bg-slate-800 border-2 border-emerald-100 dark:border-emerald-900/50 hover:border-emerald-400 p-6 shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col justify-between">
+            <div>
+              <div class="w-14 h-14 rounded-2xl bg-emerald-100 dark:bg-emerald-900/50 text-emerald-600 dark:text-emerald-400 flex items-center justify-center text-3xl mb-4 group-hover:scale-110 transition">🧪</div>
+              <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-600 dark:text-emerald-400">Bab 5 • Kimia</span>
+              <h4 class="text-xl font-extrabold mt-1 mb-2">Unsur, Senyawa & Campuran</h4>
+              <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed mb-4">
+                Simulasi Pemisahan Campuran (Filtrasi, Distilasi, Kromatografi, Sublimasi) serta Rakit Molekul & Tabel Periodik Mini interaktif.
+              </p>
+            </div>
+            <div class="flex items-center justify-between pt-3 border-t border-slate-100 dark:border-slate-700">
+              <span class="text-xs font-bold text-slate-600 dark:text-slate-300">2 Simulasi Aktif</span>
+              <span class="text-emerald-600 dark:text-emerald-400 font-bold text-sm group-hover:translate-x-1 transition">Masuk Lab →</span>
+            </div>
+          </div>
+
+          <!-- Kartu Kebumian -->
+          <div onclick="switchView('bumi')" class="group cursor-pointer rounded-3xl bg-white dark:bg-slate-800 border-2 border-amber-100 dark:border-amber-900/50 hover:border-amber-400 p-6 shadow-sm hover:shadow-xl transition-all duration-300 flex flex-col justify-between">
+            <div>
+              <div class="w-14 h-14 rounded-2xl bg-amber-100 dark:bg-amber-900/50 text-amber-600 dark:text-amber-400 flex items-center justify-center text-3xl mb-4 group-hover:scale-110 transition">🌋</div>
+              <span class="text-[11px] font-bold uppercase tracking-wider text-amber-600 dark:text-amber-400">Bab 6 • Kebumian</span>
+              <h4 class="text-xl font-extrabold mt-1 mb-2">Struktur Bumi & Tektonik</h4>
+              <p class="text-xs text-slate-500 dark:text-slate-400 leading-relaxed mb-4">
+                Eksplorasi Penampang Lapisan Bumi interaktif dan Simulator Tektonik Lempeng lengkap dengan Seismograf & suara gemuruh gempa.
+              </p>
+            </div>
+            <div class="flex items-center justify-between pt-3 border-t border-slate-100 dark:border-slate-700">
+              <span class="text-xs font-bold text-slate-600 dark:text-slate-300">2 Simulasi Aktif</span>
+              <span class="text-amber-600 dark:text-amber-400 font-bold text-sm group-hover:translate-x-1 transition">Masuk Lab →</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Lencana / Badges -->
+      <div class="rounded-3xl bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 p-6">
+        <div class="flex items-center justify-between mb-4">
+          <h3 class="text-base font-extrabold">🏅 Koleksi Lencana Ilmuwan</h3>
+          <button onclick="switchView('misi')" class="text-xs font-bold text-purple-600 dark:text-purple-400 hover:underline">Lihat Misi →</button>
+        </div>
+        <div id="lobby-badges" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-3"></div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 2: LAB FISIKA (BAB 4) ==================== -->
+    <section id="view-fisika" class="hidden fade-in space-y-5">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <span class="text-xs font-bold text-cyan-600 dark:text-cyan-400 uppercase tracking-wider">Bab 4 • Tema Biru Cerah</span>
+          <h2 class="text-2xl font-extrabold">Laboratorium Fisika: Getaran, Gelombang & Cahaya</h2>
+        </div>
+        <!-- Sub-tabs Fisika -->
+        <div class="flex flex-wrap gap-2">
+          <button onclick="switchSubTab('fisika','bandul')" id="subtab-fisika-bandul" class="px-3.5 py-2 rounded-xl text-xs font-bold tab-active-fisika transition">⏱️ Ayunan Bandul</button>
+          <button onclick="switchSubTab('fisika','gelombang')" id="subtab-fisika-gelombang" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 transition">🌊 Gelombang</button>
+          <button onclick="switchSubTab('fisika','optik')" id="subtab-fisika-optik" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 transition">🔦 Optik</button>
+        </div>
+      </div>
+
+      <!-- SUB-TAB 1: AYUNAN BANDUL -->
+      <div id="panel-fisika-bandul" class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+        <div class="lg:col-span-2 space-y-4">
+          <div class="bg-white dark:bg-slate-800 rounded-3xl border border-slate-200 dark:border-slate-700 p-4 shadow-sm">
+            <canvas id="canvas-bandul" height="320" class="bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700"></canvas>
+            <div class="mt-3 flex flex-wrap items-center justify-between gap-2">
+              <div class="flex gap-2">
+                <button id="btn-bandul-toggle" onclick="toggleBandul()" class="px-4 py-2 rounded-xl bg-cyan-600 hover:bg-cyan-700 text-white text-xs font-bold transition">▶️ Mulai Ayunan</button>
+                <button onclick="resetBandul()" class="px-4 py-2 rounded-xl bg-slate-200 dark:bg-slate-700 hover:bg-slate-300 text-xs font-bold transition">🔄 Reset</button>
+              </div>
+              <button onclick="catatDataBandul()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">📝 Catat Data</button>
+            </div>
+          </div>
+          <!-- Grafik Simpangan -->
+          <div class="bg-white dark:bg-slate-800 rounded-3xl border border-slate-200 dark:border-slate-700 p-4 shadow-sm">
+            <div class="text-xs font-bold text-slate-500 mb-2">📈 Grafik Simpangan (θ) terhadap Waktu (t)</div>
+            <canvas id="canvas-bandul-graph" height="110" class="bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700"></canvas>
+          </div>
+        </div>
+
+        <!-- Panel Kontrol & LKPD Bandul -->
+        <div class="space-y-4">
+          <div class="bg-white dark:bg-slate-800 rounded-3xl border border-slate-200 dark:border-slate-700 p-5 space-y-4">
+            <h3 class="font-extrabold text-sm">🎛️ Kontrol Eksperimen Bandul</h3>
+            <div>
+              <div class="flex justify-between text-xs font-semibold mb-1"><span>Panjang Tali (L)</span><span class="text-cyan-600"><span id="val-bandul-L">1.0</span> m</span></div>
+              <input id="input-bandul-L" type="range" min="0.2" max="2.0" step="0.1" value="1.0" oninput="updateBandulParams()" class="w-full accent-cyan-600">
+            </div>
+            <div>
+              <div class="flex justify-between text-xs font-semibold mb-1"><span>Massa Bandul (m)</span><span class="text-cyan-600"><span id="val-bandul-m">0.5</span> kg</span></div>
+              <input id="input-bandul-m" type="range" min="0.1" max="2.0" step="0.1" value="0.5" oninput="updateBandulParams()" class="w-full accent-cyan-600">
+            </div>
+            <div>
+              <div class="flex justify-between text-xs font-semibold mb-1"><span>Gravitasi (g)</span><span class="text-cyan-600"><span id="val-bandul-g">9.8</span> m/s²</span></div>
+              <input id="input-bandul-g" type="range" min="1.6" max="20.0" step="0.2" value="9.8" oninput="updateBandulParams()" class="w-full accent-cyan-600">
+            </div>
+            <div class="grid grid-cols-2 gap-2 pt-2 border-t border-slate-100 dark:border-slate-700">
+              <div class="p-3 rounded-2xl bg-cyan-50 dark:bg-cyan-900/30">
+                <div class="text-[11px] text-slate-500 dark:text-slate-400">Periode (T)</div>
+                <div class="text-lg font-extrabold text-cyan-700 dark:text-cyan-300"><span id="out-bandul-T">2.01</span> s</div>
+              </div>
+              <div class="p-3 rounded-2xl bg-sky-50 dark:bg-sky-900/30">
+                <div class="text-[11px] text-slate-500 dark:text-slate-400">Frekuensi (f)</div>
+                <div class="text-lg font-extrabold text-sky-700 dark:text-sky-300"><span id="out-bandul-f">0.50</span> Hz</div>
+              </div>
+              <div class="p-3 rounded-2xl bg-slate-100 dark:bg-slate-700/50">
+                <div class="text-[11px] text-slate-500 dark:text-slate-400">Stopwatch</div>
+                <div class="text-base font-extrabold"><span id="out-bandul-time">0.0</span> s</div>
+              </div>
+              <div class="p-3 rounded-2xl bg-slate-100 dark:bg-slate-700/50">
+                <div class="text-[11px] text-slate-500 dark:text-slate-400">Jumlah Ayunan</div>
+                <div class="text-base font-extrabold"><span id="out-bandul-count">0</span> kali</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-cyan-50 dark:bg-cyan-900/20 rounded-3xl border border-cyan-200 dark:border-cyan-800/50 p-4">
+            <h4 class="font-bold text-xs text-cyan-800 dark:text-cyan-300 mb-2">📋 LKPD Digital: Ayunan Bandul</h4>
+            <div id="lkpd-bandul" class="space-y-2 text-xs"></div>
+          </div>
+          <div id="tugas-bandul"></div>
+        </div>
+      </div>
+
+      <!-- SUB-TAB 2: GELOMBANG TRANSVERSAL & LONGITUDINAL -->
+      <div id="panel-fisika-gelombang" class="hidden grid grid-cols-1 lg:grid-cols-3 gap-5">
+        <div class="lg:col-span-2 bg-white dark:bg-slate-800 rounded-3xl border border-slate-200 dark:border-slate-700 p-4 shadow-sm space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex gap-2">
+              <button onclick="setWaveMode('transversal')" id="btn-wave-trans" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-cyan-600 text-white">〰️ Transversal</button>
+              <button onclick="setWaveMode('longitudinal')" id="btn-wave-long" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-200 dark:bg-slate-700">弹簧 Longitudinal (Slinky)</button>
+            </div>
+            <button id="btn-wave-audio" onclick="toggleWaveAudio()" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-100 text-amber-800 dark:bg-amber-900/50 dark:text-amber-300 border border-amber-300">🔊 Bunyikan Frekuensi</button>
+          </div>
+          <canvas id="canvas-gelombang" height="320" class="bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700"></canvas>
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+            <span class="text-slate-500">💡 <b>Tip:</b> Klik "Bunyikan Frekuensi" untuk mendengar perubahan nada saat slider frekuensi digeser!</span>
+            <button onclick="catatDataGelombang()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">📝 Catat Data</button>
+          </div>
+        </div>
+
+        <div class="space-y-4">
+          <div class="bg-white dark:bg-slate-800 rounded-3xl border border-slate-200 dark:border-slate-700 p-5 space-y-4">
+            <h3 class="font-extrabold text-sm">🎛️ Kontrol Gelombang</h3>
+            <div>
+              <div class="flex justify-between text-xs font-semibold mb-1"><span>Amplitudo (A)</span><span class="text-cyan-600"><span id="val-wave-A">50</span> px</span></div>
+              <input id="input-wave-A" type="range" min="15" max="85" step="5" value="50" oninput="updateWaveParams()" class="w-full accent-cyan-600">
+            </div>
+            <div>
+              <div class="flex justify-between text-xs font-semibold mb-1"><span>Frekuensi (f)</span><span class="text-cyan-600"><span id="val-wave-f">2.0</span> Hz</span></div>
+              <input id="input-wave-f" type="range" min="0.5" max="6.0" step="0.1" value="2.0" oninput="updateWaveParams()" class="w-full accent-cyan-600">
+            </div>
+            <div>
+              <div class="flex justify-between text-xs font-semibold mb-1"><span>Cepat Rambat (v)</span><span class="text-cyan-600"><span id="val-wave-v">240</span> cm/s</span></div>
+              <input id="input-wave-v" type="range" min="100" max="500" step="20" value="240" oninput="updateWaveParams()" class="w-full accent-cyan-600">
+            </div>
+            <div class="grid grid-cols-2 gap-2 pt-2 border-t border-slate-100 dark:border-slate-700">
+              <div class="p-3 rounded-2xl bg-cyan-50 dark:bg-cyan-900/30">
+                <div class="text-[11px] text-slate-500">Panjang Gelombang (λ)</div>
+                <div class="text-lg font-extrabold text-cyan-700 dark:text-cyan-300"><span id="out-wave-lambda">120</span> cm</div>
+              </div>
+              <div class="p-3 rounded-2xl bg-sky-50 dark:bg-sky-900/30">
+                <div class="text-[11px] text-slate-500">Periode (T)</div>
+                <div class="text-lg font-extrabold text-sky-700 dark:text-sky-300"><span id="out-wave-T">0.50</span> s</div>
+              </div>
+            </div>
+          </div>
+          <div class="bg-cyan-50 dark:bg-cyan-900/20 rounded-3xl border border-cyan-200 dark:border-cyan-800/50 p-4">
+            <h4 class="font-bold text-xs text-cyan-800 dark:text-cyan-300 mb-2">📋 LKPD Digital: Gelombang</h4>
+            <div id="lkpd-gelombang" class="space-y-2 text-xs"></div>
+          </div>
+          <div id="tugas-gelombang"></div>
+        </div>
+      </div>
+
+      <!-- SUB-TAB 3: LABORATORIUM OPTIK -->
+      <div id="panel-fisika-optik" class="hidden grid grid-cols-1 lg:grid-cols-3 gap-5">
+        <div class="lg:col-span-2 bg-white dark:bg-slate-800 rounded-3xl border border-slate-200 dark:border-slate-700 p-4 shadow-sm space-y-3">
+          <div class="flex flex-wrap gap-2">
+            <button onclick="setOptikType('datar')" id="btn-optik-datar" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-200 dark:bg-slate-700">Cermin Datar</button>
+            <button onclick="setOptikType('cekung')" id="btn-optik-cekung" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-cyan-600 text-white">Cermin Cekung</button>
+            <button onclick="setOptikType('cembung')" id="btn-optik-cembung" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-200 dark:bg-slate-700">Cermin Cembung</button>
+            <button onclick="setOptikType('lensa')" id="btn-optik-lensa" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-200 dark:bg-slate-700">Lensa Cembung</button>
+          </div>
+          <canvas id="canvas-optik" height="330" class="bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700"></canvas>
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div id="optik-badge-sifat" class="px-3 py-1.5 rounded-xl bg-cyan-100 dark:bg-cyan-900/40 text-cyan-800 dark:text-cyan-200 text-xs font-bold">
+              Sifat Bayangan: -
+            </div>
+            <button onclick="catatDataOptik()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">📝 Catat Data</button>
+          </div>
+        </div>
+
+        <div class="space-y-4">
+          <div class="bg-white dark:bg-slate-800 rounded-3xl border border-slate-200 dark:border-slate-700 p-5 space-y-4">
+            <h3 class="font-extrabold text-sm">🎛️ Kontrol Optik</h3>
+            <div>
+              <div class="flex justify-between text-xs font-semibold mb-1"><span>Jarak Benda (s)</span><span class="text-cyan-600"><span id="val-optik-s">18</span> cm</span></div>
+              <input id="input-optik-s" type="range" min="4" max="32" step="1" value="18" oninput="updateOptik()" class="w-full accent-cyan-600">
+            </div>
+            <div>
+              <div class="flex justify-between text-xs font-semibold mb-1"><span>Jarak Fokus (f)</span><span class="text-cyan-600"><span id="val-optik-f">8</span> cm</span></div>
+              <input id="input-optik-f" type="range" min="4" max="14" step="1" value="8" oninput="updateOptik()" class="w-full accent-cyan-600">
+            </div>
+            <div class="grid grid-cols-2 gap-2 pt-2 border-t border-slate-100 dark:border-slate-700">
+              <div class="p-3 rounded-2xl bg-cyan-50 dark:bg-cyan-900/30">
+                <div class="text-[11px] text-slate-500">Jarak Bayangan (s')</div>
+                <div class="text-lg font-extrabold text-cyan-700 dark:text-cyan-300"><span id="out-optik-s2">14.4</span> cm</div>
+              </div>
+              <div class="p-3 rounded-2xl bg-sky-50 dark:bg-sky-900/30">
+                <div class="text-[11px] text-slate-500">Perbesaran (M)</div>
+                <div class="text-lg font-extrabold text-sky-700 dark:text-sky-300"><span id="out-optik-M">0.8</span>x</div>
+              </div>
+            </div>
+          </div>
+          <div class="bg-cyan-50 dark:bg-cyan-900/20 rounded-3xl border border-cyan-200 dark:border-cyan-800/50 p-4">
+            <h4 class="font-bold text-xs text-cyan-800 dark:text-cyan-300 mb-2">📋 LKPD Digital: Optik</h4>
+            <div id="lkpd-optik" class="space-y-2 text-xs"></div>
+          </div>
+          <div id="tugas-optik"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 3: LAB KIMIA (BAB 5) ==================== -->
+    <section id="view-kimia" class="hidden fade-in space-y-5">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <span class="text-xs font-bold text-emerald-600 dark:text-emerald-400 uppercase tracking-wider">Bab 5 • Tema Hijau Zamrud</span>
+          <h2 class="text-2xl font-extrabold">Laboratorium Kimia: Unsur, Senyawa & Campuran</h2>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button onclick="switchSubTab('kimia','pemisahan')" id="subtab-kimia-pemisahan" class="px-3.5 py-2 rounded-xl text-xs font-bold tab-active-kimia transition">🧫 Pemisahan Campuran</button>
+          <button onclick="switchSubTab('kimia','molekul')" id="subtab-kimia-molekul" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 transition">⚛️ Rakit Molekul & Unsur</button>
+        </div>
+      </div>
+
+      <!-- SUB-TAB 1: PEMISAHAN CAMPURAN -->
+      <div id="panel-kimia-pemisahan" class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+        <div class="lg:col-span-2 bg-white dark:bg-slate-800 rounded-3xl border border-slate-200 dark:border-slate-700 p-4 shadow-sm space-y-3">
+          <div class="flex flex-wrap gap-2">
+            <button onclick="setKimiaMix('filtrasi')" id="btn-mix-filtrasi" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-600 text-white">Air + Pasir (Filtrasi)</button>
+            <button onclick="setKimiaMix('distilasi')" id="btn-mix-distilasi" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-200 dark:bg-slate-700">Air + Garam (Distilasi)</button>
+            <button onclick="setKimiaMix('kromatografi')" id="btn-mix-kromatografi" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-200 dark:bg-slate-700">Tinta Warna (Kromatografi)</button>
+            <button onclick="setKimiaMix('sublimasi')" id="btn-mix-sublimasi" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-200 dark:bg-slate-700">Kapur Barus + Pasir (Sublimasi)</button>
+          </div>
+          <canvas id="canvas-kimia" height="330" class="bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700"></canvas>
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="flex gap-2">
+              <button onclick="startKimiaProcess()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">▶️ Mulai Proses</button>
+              <button onclick="resetKimiaProcess()" class="px-4 py-2 rounded-xl bg-slate-200 dark:bg-slate-700 text-xs font-bold transition">🔄 Reset</button>
+            </div>
+            <button onclick="catatDataKimia()" class="px-4 py-2 rounded-xl bg-teal-600 hover:bg-teal-700 text-white text-xs font-bold transition">📝 Catat Data</button>
+          </div>
+        </div>
+
+        <div class="space-y-4">
+          <div class="bg-white dark:bg-slate-800 rounded-3xl border border-slate-200 dark:border-slate-700 p-5 space-y-3">
+            <h3 class="font-extrabold text-sm">📊 Hasil Pengamatan</h3>
+            <div class="w-full h-2.5 bg-slate-200 dark:bg-slate-700 rounded-full overflow-hidden">
+              <div id="kimia-progress-bar" class="h-full bg-emerald-500 transition-all duration-150" style="width: 0%"></div>
+            </div>
+            <div id="kimia-status-text" class="text-xs font-semibold text-emerald-700 dark:text-emerald-300">Siap menjalankan proses pemisahan.</div>
+            <div id="kimia-detail-box" class="p-3 rounded-2xl bg-emerald-50 dark:bg-emerald-900/20 text-xs space-y-1.5 border border-emerald-200 dark:border-emerald-800/50"></div>
+          </div>
+          <div class="bg-emerald-50 dark:bg-emerald-900/20 rounded-3xl border border-emerald-200 dark:border-emerald-800/50 p-4">
+            <h4 class="font-bold text-xs text-emerald-800 dark:text-emerald-300 mb-2">📋 LKPD Digital: Pemisahan</h4>
+            <div id="lkpd-kimia" class="space-y-2 text-xs"></div>
+          </div>
+          <div id="tugas-kimia"></div>
+        </div>
+      </div>
+
+      <!-- SUB-TAB 2: RAKIT MOLEKUL & TABEL PERIODIK MINI -->
+      <div id="panel-kimia-molekul" class="hidden grid grid-cols-1 lg:grid-cols-3 gap-5">
+        <div class="lg:col-span-2 bg-white dark:bg-slate-800 rounded-3xl border border-slate-200 dark:border-slate-700 p-5 space-y-4">
+          <div>
+            <h3 class="font-extrabold text-sm mb-2">⚛️ Meja Rakit Molekul (Klik Atom untuk Menambahkan)</h3>
+            <div class="flex flex-wrap gap-2">
+              <button onclick="addAtom('H')" class="px-3.5 py-2 rounded-xl bg-sky-100 hover:bg-sky-200 text-sky-800 font-bold text-xs border border-sky-300 transition">+ H (Hidrogen)</button>
+              <button onclick="addAtom('O')" class="px-3.5 py-2 rounded-xl bg-rose-100 hover:bg-rose-200 text-rose-800 font-bold text-xs border border-rose-300 transition">+ O (Oksigen)</button>
+              <button onclick="addAtom('C')" class="px-3.5 py-2 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold text-xs border border-slate-400 transition">+ C (Karbon)</button>
+              <button onclick="addAtom('N')" class="px-3.5 py-2 rounded-xl bg-indigo-100 hover:bg-indigo-200 text-indigo-800 font-bold text-xs border border-indigo-300 transition">+ N (Nitrogen)</button>
+              <button onclick="addAtom('Na')" class="px-3.5 py-2 rounded-xl bg-amber-100 hover:bg-amber-200 text-amber-800 font-bold text-xs border border-amber-300 transition">+ Na (Natrium)</button>
+              <button onclick="addAtom('Cl')" class="px-3.5 py-2 rounded-xl bg-emerald-100 hover:bg-emerald-200 text-emerald-800 font-bold text-xs border border-emerald-300 transition">+ Cl (Klorin)</button>
+            </div>
+          </div>
+
+          <div id="molecule-workspace" class="min-h-[180px] rounded-2xl bg-slate-50 dark:bg-slate-900 border-2 border-dashed border-emerald-300 dark:border-emerald-700 flex flex-wrap items-center justify-center gap-3 p-4">
+            <span class="text-xs text-slate-400">Klik tombol atom di atas untuk mulai merakit senyawa...</span>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="text-xs font-bold text-slate-600 dark:text-slate-300">
+              Target Senyawa: <span class="text-emerald-600">H₂O, CO₂, NH₃, NaCl, CH₄</span>
+            </div>
+            <div class="flex gap-2">
+              <button onclick="checkMolecule()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">✨ Cek Senyawa</button>
+              <button onclick="clearMolecule()" class="px-4 py-2 rounded-xl bg-slate-200 dark:bg-slate-700 text-xs font-bold transition">🗑️ Kosongkan</button>
+            </div>
+          </div>
+
+          <div id="molecule-result" class="hidden p-4 rounded-2xl bg-emerald-50 dark:bg-emerald-900/30 border border-emerald-300 dark:border-emerald-700 text-xs space-y-1"></div>
+        </div>
+
+        <!-- Tabel Periodik Mini -->
+        <div class="space-y-4">
+          <div class="bg-white dark:bg-slate-800 rounded-3xl border border-slate-200 dark:border-slate-700 p-5 space-y-3">
+            <h3 class="font-extrabold text-sm">📊 Tabel Periodik Mini</h3>
+            <div class="grid grid-cols-3 gap-2" id="mini-periodic-table"></div>
+            <div id="periodic-info" class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs">
+              Klik salah satu unsur di atas untuk melihat sifat Logam / Nonlogam / Metaloid.
+            </div>
+          </div>
+          <div id="tugas-molekul"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 4: LAB KEBUMIAN (BAB 6) ==================== -->
+    <section id="view-bumi" class="hidden fade-in space-y-5">
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <span class="text-xs font-bold text-amber-600 dark:text-amber-400 uppercase tracking-wider">Bab 6 • Tema Oranye Hangat</span>
+          <h2 class="text-2xl font-extrabold">Laboratorium Kebumian: Struktur Bumi & Tektonik</h2>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button onclick="switchSubTab('bumi','lapisan')" id="subtab-bumi-lapisan" class="px-3.5 py-2 rounded-xl text-xs font-bold tab-active-bumi transition">🌍 Lapisan Bumi</button>
+          <button onclick="switchSubTab('bumi','tektonik')" id="subtab-bumi-tektonik" class="px-3.5 py-2 rounded-xl text-xs font-bold bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 transition">🌋 Tektonik & Seismograf</button>
+        </div>
+      </div>
+
+      <!-- SUB-TAB 1: EKSPLORASI LAPISAN BUMI -->
+      <div id="panel-bumi-lapisan" class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+        <div class="lg:col-span-2 bg-white dark:bg-slate-800 rounded-3xl border border-slate-200 dark:border-slate-700 p-4 shadow-sm flex flex-col items-center">
+          <canvas id="canvas-bumi" height="340" class="bg-slate-900 cursor-pointer"></canvas>
+          <p class="text-[11px] text-slate-500 mt-2">💡 Klik langsung lapisan bola bumi di atas atau gunakan tombol di sebelah kanan.</p>
+        </div>
+
+        <div class="space-y-4">
+          <div class="bg-white dark:bg-slate-800 rounded-3xl border border-slate-200 dark:border-slate-700 p-5 space-y-3">
+            <h3 class="font-extrabold text-sm">🧭 Pilih Lapisan Bumi</h3>
+            <div class="flex flex-wrap gap-2" id="bumi-layer-buttons"></div>
+            <div id="bumi-layer-info" class="p-4 rounded-2xl bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800/50 text-xs space-y-1.5"></div>
+            <div class="pt-2 border-t border-slate-100 dark:border-slate-700">
+              <div class="flex justify-between text-xs font-semibold mb-1"><span>Simulasi Kedalaman</span><span class="text-amber-600"><span id="val-bumi-depth">0</span> km</span></div>
+              <input id="input-bumi-depth" type="range" min="0" max="6371" step="50" value="0" oninput="updateBumiDepth()" class="w-full accent-amber-500">
+              <div id="out-bumi-depth-layer" class="text-[11px] text-slate-500 mt-1">Posisi: Permukaan (Kerak Bumi)</div>
+            </div>
+          </div>
+          <div id="tugas-bumi"></div>
+        </div>
+      </div>
+
+      <!-- SUB-TAB 2: SIMULATOR TEKTONIK & SEISMOGRAF -->
+      <div id="panel-bumi-tektonik" class="hidden grid grid-cols-1 lg:grid-cols-3 gap-5">
+        <div class="lg:col-span-2 space-y-4">
+          <div class="bg-white dark:bg-slate-800 rounded-3xl border border-slate-200 dark:border-slate-700 p-4 shadow-sm space-y-3">
+            <div class="flex flex-wrap gap-2">
+              <button onclick="setTektonikType('konvergen')" id="btn-tek-konvergen" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-amber-500 text-white">Konvergen (Menumbuk)</button>
+              <button onclick="setTektonikType('divergen')" id="btn-tek-divergen" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-200 dark:bg-slate-700">Divergen (Menjauh)</button>
+              <button onclick="setTektonikType('transform')" id="btn-tek-transform" class="px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-200 dark:bg-slate-700">Transform (Bergeser)</button>
+            </div>
+            <canvas id="canvas-tektonik" height="270" class="bg-sky-100 dark:bg-slate-900 border border-slate-200 dark:border-slate-700"></canvas>
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div class="flex gap-2">
+                <button id="btn-tek-toggle" onclick="toggleTektonik()" class="px-4 py-2 rounded-xl bg-amber-600 hover:bg-amber-700 text-white text-xs font-bold transition">▶️ Gerakkan Lempeng</button>
+                <button onclick="triggerGempa()" class="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold transition">⚠️ Picu Gempa</button>
+              </div>
+              <button onclick="catatDataTektonik()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold transition">📝 Catat Data</button>
+            </div>
+          </div>
+          <!-- Seismograf -->
+          <div class="bg-white dark:bg-slate-800 rounded-3xl border border-slate-200 dark:border-slate-700 p-4 shadow-sm">
+            <div class="flex justify-between items-center mb-2">
+              <span class="text-xs font-bold text-slate-500">📉 Seismograf Real-Time</span>
+              <span class="text-xs font-extrabold text-rose-600">Magnitudo: <span id="out-tek-mag">0.0</span> SR</span>
+            </div>
+            <canvas id="canvas-seismo" height="100" class="bg-slate-900 border border-slate-700"></canvas>
+          </div>
+        </div>
+
+        <div class="space-y-4">
+          <div class="bg-white dark:bg-slate-800 rounded-3xl border border-slate-200 dark:border-slate-700 p-5 space-y-4">
+            <h3 class="font-extrabold text-sm">🎛️ Kontrol Tektonik</h3>
+            <div>
+              <div class="flex justify-between text-xs font-semibold mb-1"><span>Kecepatan Lempeng</span><span class="text-amber-600"><span id="val-tek-speed">5</span> cm/thn</span></div>
+              <input id="input-tek-speed" type="range" min="1" max="15" step="1" value="5" oninput="updateTektonikParams()" class="w-full accent-amber-500">
+            </div>
+            <div id="tek-desc" class="p-3 rounded-2xl bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800/50 text-xs leading-relaxed">
+              <b>Konvergen:</b> Dua lempeng saling bertumbukan, membentuk palung laut, pegunungan lipatan, serta deretan gunung api aktif.
+            </div>
+          </div>
+          <div class="bg-amber-50 dark:bg-amber-900/20 rounded-3xl border border-amber-200 dark:border-amber-800/50 p-4">
+            <h4 class="font-bold text-xs text-amber-800 dark:text-amber-300 mb-2">📋 LKPD Digital: Tektonik</h4>
+            <div id="lkpd-tektonik" class="space-y-2 text-xs"></div>
+          </div>
+          <div id="tugas-tektonik"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== VIEW 5: MISI & TANTANGAN ==================== -->
+    <section id="view-misi" class="hidden fade-in space-y-5">
+      <div>
+        <h2 class="text-2xl font-extrabold">🎯 Misi & Tantangan Praktikum</h2>
+        <p class="text-xs text-slate-500 dark:text-slate-400">Selesaikan tantangan di bawah ini untuk mengumpulkan XP, naik level, dan membuka lencana ilmuwan!</p>
+      </div>
+      <div id="misi-list" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+    </section>
+
+    <!-- ==================== VIEW 6: JURNAL DATA (BUKU CATATAN LAB) ==================== -->
+    <section id="view-jurnal" class="hidden fade-in space-y-5">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-2xl font-extrabold">📓 Buku Catatan Lab (Jurnal Digital)</h2>
+          <p class="text-xs text-slate-500 dark:text-slate-400">Data hasil praktikum yang kamu simpan dari setiap simulasi.</p>
+        </div>
+        <div class="flex gap-2 no-print">
+          <button onclick="exportJurnalCSV()" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold">📥 Ekspor CSV</button>
+          <button onclick="window.print()" class="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-xs font-bold">🖨️ Cetak</button>
+          <button onclick="clearJurnal()" class="px-4 py-2 rounded-xl bg-rose-100 hover:bg-rose-200 text-rose-700 text-xs font-bold">🗑️ Hapus Semua</button>
+        </div>
+      </div>
+
+      <div class="bg-white dark:bg-slate-800 rounded-3xl border border-slate-200 dark:border-slate-700 overflow-x-auto">
+        <table class="w-full text-left border-collapse text-xs">
+          <thead>
+            <tr class="bg-slate-100 dark:bg-slate-900/60 border-b border-slate-200 dark:border-slate-700">
+              <th class="p-3 font-bold">Waktu</th>
+              <th class="p-3 font-bold">Laboratorium</th>
+              <th class="p-3 font-bold">Topik Percobaan</th>
+              <th class="p-3 font-bold">Data & Hasil Pengukuran</th>
+            </tr>
+          </thead>
+          <tbody id="jurnal-tbody" class="divide-y divide-slate-100 dark:divide-slate-700"></tbody>
+        </table>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- MODAL RUMUS CEPAT & KALKULATOR -->
+  <div id="modal-rumus" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4 no-print">
+    <div class="bg-white dark:bg-slate-800 rounded-3xl max-w-lg w-full p-6 shadow-2xl border border-slate-200 dark:border-slate-700 space-y-4">
+      <div class="flex items-center justify-between">
+        <h3 class="text-lg font-extrabold">📐 Rumus Cepat IPA Kelas 8 Sem 2</h3>
+        <button onclick="closeRumusModal()" class="p-1.5 rounded-xl bg-slate-100 dark:bg-slate-700 hover:bg-slate-200 text-xs font-bold">✖</button>
+      </div>
+      <div class="space-y-3 text-xs">
+        <div class="p-3 rounded-2xl bg-cyan-50 dark:bg-cyan-900/30 border border-cyan-200 dark:border-cyan-800">
+          <div class="font-bold text-cyan-700 dark:text-cyan-300 mb-1">🌊 Fisika (Getaran, Gelombang, Optik)</div>
+          <ul class="space-y-1 list-disc list-inside">
+            <li>Periode bandul: <b>T = 2π √(L / g)</b> | Frekuensi: <b>f = 1 / T</b></li>
+            <li>Cepat rambat gelombang: <b>v = λ × f</b></li>
+            <li>Cermin & Lensa: <b>1/f = 1/s + 1/s'</b> | Perbesaran: <b>M = |s'/s|</b></li>
+          </ul>
+        </div>
+        <div class="p-3 rounded-2xl bg-emerald-50 dark:bg-emerald-900/30 border border-emerald-200 dark:border-emerald-800">
+          <div class="font-bold text-emerald-700 dark:text-emerald-300 mb-1">🧪 Kimia (Unsur, Senyawa, Campuran)</div>
+          <ul class="space-y-1 list-disc list-inside">
+            <li><b>Filtrasi:</b> Memisahkan zat padat tak larut (residu) & cairan (filtrat).</li>
+            <li><b>Distilasi:</b> Pemisahan berdasarkan perbedaan titik didih (distilat).</li>
+            <li><b>Kromatografi:</b> Pemisahan zat warna berdasarkan daya serap.</li>
+          </ul>
+        </div>
+        <div class="p-3 rounded-2xl bg-amber-50 dark:bg-amber-900/30 border border-amber-200 dark:border-amber-800">
+          <div class="font-bold text-amber-700 dark:text-amber-300 mb-1">🌋 Kebumian (Struktur Bumi & Tektonik)</div>
+          <ul class="space-y-1 list-disc list-inside">
+            <li>Lapisan: Kerak (0–70 km) → Mantel (70–2.900 km) → Inti Luar → Inti Dalam (6.371 km).</li>
+            <li>Batas Lempeng: <b>Konvergen</b> (menumbuk), <b>Divergen</b> (menjauh), <b>Transform</b> (bergeser).</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <footer class="py-4 text-center text-xs text-slate-500 dark:text-slate-400 border-t border-slate-200 dark:border-slate-800 no-print">
+    Dikembangkan oleh: <span class="font-bold text-slate-700 dark:text-slate-200">Nasrul Elmi, M.Pd.</span> • Virtual Lab IPA Kelas 8 Semester 2 (Kurikulum Merdeka)
+  </footer>
+
+  <!-- ==================== JAVASCRIPT ==================== -->
+  <script>
+    // ==================== STATE GLOBAL & AUDIO ====================
+    const state = {
+      xp: 0,
+      level: 1,
+      jurnal: [],
+      muted: false,
+      completedMissions: {},
+      lkpd: {}
+    };
+
+    const audio = {
+      ctx: null,
+      waveOsc: null,
+      waveGain: null,
+      wavePlaying: false
+    };
+
+    function ensureAudioCtx() {
+      if (!audio.ctx) {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (AudioCtx) audio.ctx = new AudioCtx();
+      }
+      if (audio.ctx && audio.ctx.state === 'suspended') {
+        audio.ctx.resume();
+      }
+    }
+
+    function playClickSound() {
+      if (state.muted) return;
+      ensureAudioCtx();
+      if (!audio.ctx) return;
+      const osc = audio.ctx.createOscillator();
+      const gain = audio.ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(600, audio.ctx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(250, audio.ctx.currentTime + 0.06);
+      gain.gain.setValueAtTime(0.08, audio.ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audio.ctx.currentTime + 0.06);
+      osc.connect(gain); gain.connect(audio.ctx.destination);
+      osc.start(); osc.stop(audio.ctx.currentTime + 0.06);
+    }
+
+    function playChimeSound() {
+      if (state.muted) return;
+      ensureAudioCtx();
+      if (!audio.ctx) return;
+      [523.25, 659.25, 783.99, 1046.5].forEach((freq, i) => {
+        const osc = audio.ctx.createOscillator();
+        const gain = audio.ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(freq, audio.ctx.currentTime + i * 0.08);
+        gain.gain.setValueAtTime(0.1, audio.ctx.currentTime + i * 0.08);
+        gain.gain.exponentialRampToValueAtTime(0.001, audio.ctx.currentTime + i * 0.08 + 0.25);
+        osc.connect(gain); gain.connect(audio.ctx.destination);
+        osc.start(audio.ctx.currentTime + i * 0.08);
+        osc.stop(audio.ctx.currentTime + i * 0.08 + 0.26);
+      });
+    }
+
+    function playDropSound() {
+      if (state.muted) return;
+      ensureAudioCtx();
+      if (!audio.ctx) return;
+      const osc = audio.ctx.createOscillator();
+      const gain = audio.ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(420, audio.ctx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(900, audio.ctx.currentTime + 0.09);
+      gain.gain.setValueAtTime(0.09, audio.ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audio.ctx.currentTime + 0.12);
+      osc.connect(gain); gain.connect(audio.ctx.destination);
+      osc.start(); osc.stop(audio.ctx.currentTime + 0.13);
+    }
+
+    function playRumbleSound() {
+      if (state.muted) return;
+      ensureAudioCtx();
+      if (!audio.ctx) return;
+      const bufferSize = audio.ctx.sampleRate * 0.6;
+      const buffer = audio.ctx.createBuffer(1, bufferSize, audio.ctx.sampleRate);
+      const data = buffer.getChannelData(0);
+      for (let i = 0; i < bufferSize; i++) data[i] = Math.random() * 2 - 1;
+      const noise = audio.ctx.createBufferSource();
+      noise.buffer = buffer;
+      const filter = audio.ctx.createBiquadFilter();
+      filter.type = 'lowpass';
+      filter.frequency.value = 110;
+      const gain = audio.ctx.createGain();
+      gain.gain.setValueAtTime(0.22, audio.ctx.currentTime);
+      gain.gain.exponentialRampToValueAtTime(0.001, audio.ctx.currentTime + 0.6);
+      noise.connect(filter); filter.connect(gain); gain.connect(audio.ctx.destination);
+      noise.start();
+    }
+
+    function toggleAudioMute() {
+      state.muted = !state.muted;
+      document.getElementById('mute-icon').textContent = state.muted ? '🔇' : '🔊';
+      document.getElementById('mute-text').textContent = state.muted ? 'Suara Off' : 'Suara On';
+      if (state.muted && audio.wavePlaying) toggleWaveAudio();
+      showToast(state.muted ? 'Efek suara dimatikan' : 'Efek suara diaktifkan');
+    }
+
+    function toggleTheme() {
+      playClickSound();
+      document.documentElement.classList.toggle('dark');
+      const isDark = document.documentElement.classList.contains('dark');
+      document.getElementById('theme-icon').textContent = isDark ? '☀️' : '🌙';
+    }
+
+    function showToast(msg, type = 'info') {
+      const container = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      const bg = type === 'success' ? 'bg-emerald-600' : type === 'xp' ? 'bg-amber-500' : 'bg-slate-800';
+      el.className = `${bg} text-white px-4 py-2.5 rounded-2xl shadow-lg text-xs font-bold fade-in pointer-events-auto`;
+      el.textContent = msg;
+      container.appendChild(el);
+      setTimeout(() => { el.remove(); }, 2800);
+    }
+
+    function addXP(amount, reason) {
+      state.xp += amount;
+      state.level = Math.floor(state.xp / 100) + 1;
+      updateGamificationUI();
+      playChimeSound();
+      showToast(`+${amount} XP! ${reason}`, 'xp');
+    }
+
+    // ==================== GAMIFIKASI, MISI & BADGE ====================
+    const badges = [
+      { id: 'bandul', icon: '⏱️', name: 'Penemu Bandul', req: 10 },
+      { id: 'wave', icon: '🌊', name: 'Master Gelombang', req: 30 },
+      { id: 'kimia', icon: '🧪', name: 'Alkimia Muda', req: 60 },
+      { id: 'bumi', icon: '🌋', name: 'Geolog Cilik', req: 100 },
+      { id: 'all', icon: '🏆', name: 'Ilmuwan IPA 8', req: 150 }
+    ];
+
+    const missions = [
+      { id: 'm1', title: 'Eksperimen Bandul', desc: 'Catat 1 data percobaan Ayunan Bandul di Lab Fisika.', xp: 25, lab: 'fisika' },
+      { id: 'm2', title: 'Bunyi Gelombang', desc: 'Aktifkan bunyi frekuensi pada simulasi Gelombang Transversal/Longitudinal.', xp: 25, lab: 'fisika' },
+      { id: 'm3', title: 'Ahli Pemisahan', desc: 'Jalankan proses pemisahan campuran di Lab Kimia sampai selesai.', xp: 30, lab: 'kimia' },
+      { id: 'm4', title: 'Perakit Molekul', desc: 'Berhasil merakit minimal 1 senyawa valid (misalnya H₂O atau CO₂).', xp: 30, lab: 'kimia' },
+      { id: 'm5', title: 'Detektif Gempa', desc: 'Picu simulasi gempa pada Simulator Tektonik Lempeng.', xp: 30, lab: 'bumi' }
+    ];
+
+    function completeMission(id) {
+      if (state.completedMissions[id]) return;
+      const m = missions.find(x => x.id === id);
+      if (!m) return;
+      state.completedMissions[id] = true;
+      addXP(m.xp, `Misi selesai: ${m.title}`);
+      renderMissions();
+    }
+
+    function updateGamificationUI() {
+      const progress = state.xp % 100;
+      const setTxt = (id, val) => { const el = document.getElementById(id); if (el) el.textContent = val; };
+      const setWidth = (id, val) => { const el = document.getElementById(id); if (el) el.style.width = val; };
+
+      setTxt('header-xp', state.xp);
+      setTxt('header-level', state.level);
+      setWidth('header-xp-bar', `${progress}%`);
+      setTxt('lobby-xp', state.xp);
+      setTxt('lobby-level', state.level);
+      setWidth('lobby-xp-bar', `${progress}%`);
+      setTxt('lobby-jurnal-count', state.jurnal.length);
+      setTxt('nav-jurnal-count', state.jurnal.length);
+      setTxt('lobby-misi-done', Object.keys(state.completedMissions).length);
+
+      // Render Badges
+      const badgeWrap = document.getElementById('lobby-badges');
+      if (!badgeWrap) return;
+      badgeWrap.innerHTML = badges.map(b => {
+        const unlocked = state.xp >= b.req;
+        return `
+          <div class="p-3 rounded-2xl border text-center transition ${unlocked ? 'bg-amber-50 dark:bg-amber-900/20 border-amber-300 dark:border-amber-700' : 'bg-slate-50 dark:bg-slate-900/40 border-slate-200 dark:border-slate-700 opacity-50'}">
+            <div class="text-2xl mb-1">${unlocked ? b.icon : '🔒'}</div>
+            <div class="text-xs font-bold">${b.name}</div>
+            <div class="text-[10px] text-slate-500">${b.req} XP</div>
+          </div>`;
+      }).join('');
+    }
+
+    function renderMissions() {
+      const list = document.getElementById('misi-list');
+      list.innerHTML = missions.map(m => {
+        const done = !!state.completedMissions[m.id];
+        return `
+          <div class="p-5 rounded-3xl bg-white dark:bg-slate-800 border ${done ? 'border-emerald-400' : 'border-slate-200 dark:border-slate-700'} flex items-center justify-between gap-4">
+            <div>
+              <div class="flex items-center gap-2 mb-1">
+                <span class="px-2 py-0.5 rounded-lg text-[10px] font-bold ${done ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700'}">${done ? '✅ Selesai' : `+${m.xp} XP`}</span>
+                <span class="text-xs font-extrabold">${m.title}</span>
+              </div>
+              <p class="text-xs text-slate-500 dark:text-slate-400">${m.desc}</p>
+            </div>
+            <button onclick="switchView('${m.lab}')" class="px-3.5 py-2 rounded-xl text-xs font-bold shrink-0 ${done ? 'bg-slate-100 dark:bg-slate-700 text-slate-500' : 'bg-purple-600 text-white hover:bg-purple-700'}">${done ? 'Ulangi' : 'Kerjakan'}</button>
+          </div>`;
+      }).join('');
+    }
+
+    // ==================== JURNAL DATA ====================
+    function addJurnalEntry(lab, topic, data) {
+      const waktu = new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      state.jurnal.unshift({ waktu, lab, topic, data });
+      renderJurnal();
+      updateGamificationUI();
+      playDropSound();
+      showToast('Data berhasil dicatat ke Jurnal!', 'success');
+    }
+
+    function renderJurnal() {
+      const tbody = document.getElementById('jurnal-tbody');
+      if (state.jurnal.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="4" class="p-6 text-center text-slate-400">Belum ada data tercatat. Klik tombol <b>"Catat Data"</b> di dalam simulasi!</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = state.jurnal.map(row => `
+        <tr class="hover:bg-slate-50 dark:hover:bg-slate-700/30">
+          <td class="p-3 whitespace-nowrap text-slate-500">${row.waktu}</td>
+          <td class="p-3 font-bold">${row.lab}</td>
+          <td class="p-3">${row.topic}</td>
+          <td class="p-3 text-slate-600 dark:text-slate-300">${row.data}</td>
+        </tr>`).join('');
+    }
+
+    function clearJurnal() {
+      state.jurnal = [];
+      renderJurnal();
+      updateGamificationUI();
+      showToast('Semua catatan jurnal dihapus.');
+    }
+
+    function exportJurnalCSV() {
+      if (state.jurnal.length === 0) return showToast('Jurnal masih kosong!');
+      const csv = ['Waktu,Laboratorium,Topik,Data', ...state.jurnal.map(r => `"${r.waktu}","${r.lab}","${r.topic}","${r.data}"`)].join('\n');
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url; a.download = 'jurnal-virtual-lab-ipa8.csv'; a.click();
+      URL.revokeObjectURL(url);
+      showToast('File CSV berhasil diunduh!', 'success');
+    }
+
+    // ==================== LKPD CHECKLIST ====================
+    const lkpdItems = {
+      bandul: ['Atur panjang tali L = 1,0 m dan mulai ayunan.', 'Amati nilai Periode (T) dan Frekuensi (f).', 'Ubah massa bandul & buktikan apakah T berubah.', 'Catat data ke Jurnal Lab.'],
+      gelombang: ['Amati mode Transversal (bukit & lembah).', 'Ubah ke mode Longitudinal (rapatan & renggangan).', 'Aktifkan bunyi frekuensi dan geser slider f.', 'Catat data panjang gelombang (λ).'],
+      optik: ['Coba Cermin Cekung dengan benda di s > 2f.', 'Amati bayangan saat benda di antara F dan O.', 'Bandingkan dengan Cermin Cembung.', 'Catat 1 hasil pengamatan ke Jurnal.'],
+      kimia: ['Uji Filtrasi pada Air + Pasir.', 'Uji Distilasi pada Air + Garam.', 'Amati pemisahan warna pada Kromatografi.', 'Catat residu/filtrat ke Jurnal.'],
+      tektonik: ['Coba batas Konvergen (menumbuk).', 'Coba batas Divergen (menjauh).', 'Picu gempa & amati grafik Seismograf.', 'Catat magnitudo ke Jurnal.']
+    };
+
+    function renderLKPD(key, elId) {
+      const wrap = document.getElementById(elId);
+      if (!wrap) return;
+      wrap.innerHTML = lkpdItems[key].map((txt, idx) => {
+        const k = `${key}-${idx}`;
+        const checked = !!state.lkpd[k];
+        return `
+          <label class="flex items-start gap-2 cursor-pointer select-none">
+            <input type="checkbox" ${checked ? 'checked' : ''} onchange="state.lkpd['${k}']=this.checked; playClickSound();" class="mt-0.5 accent-emerald-600 rounded">
+            <span class="${checked ? 'line-through text-slate-400' : ''}">${txt}</span>
+          </label>`;
+      }).join('');
+    }
+
+    // ==================== NAVIGASI ====================
+    function switchView(view) {
+      playClickSound();
+      ['lobby', 'fisika', 'kimia', 'bumi', 'misi', 'jurnal'].forEach(v => {
+        document.getElementById(`view-${v}`).classList.toggle('hidden', v !== view);
+      });
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const active = btn.dataset.nav === view;
+        btn.className = active
+          ? 'nav-btn px-3.5 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition bg-slate-900 text-white dark:bg-white dark:text-slate-900'
+          : 'nav-btn px-3.5 py-1.5 rounded-xl text-xs font-bold whitespace-nowrap transition bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-700';
+      });
+      if (view === 'bumi') drawBumi();
+      if (view === 'fisika') updateOptik();
+    }
+
+    function switchSubTab(lab, sub) {
+      playClickSound();
+      const map = {
+        fisika: ['bandul', 'gelombang', 'optik'],
+        kimia: ['pemisahan', 'molekul'],
+        bumi: ['lapisan', 'tektonik']
+      };
+      map[lab].forEach(s => {
+        document.getElementById(`panel-${lab}-${s}`).classList.toggle('hidden', s !== sub);
+        const btn = document.getElementById(`subtab-${lab}-${s}`);
+        if (s === sub) {
+          btn.className = `px-3.5 py-2 rounded-xl text-xs font-bold tab-active-${lab} transition`;
+        } else {
+          btn.className = 'px-3.5 py-2 rounded-xl text-xs font-bold bg-white dark:bg-slate-800 border border-slate-200 dark:border-slate-700 transition';
+        }
+      });
+      if (lab === 'fisika' && sub === 'optik') updateOptik();
+      if (lab === 'bumi' && sub === 'lapisan') drawBumi();
+      if (lab === 'kimia' && sub === 'pemisahan') drawKimia();
+    }
+
+    function openRumusModal() { playClickSound(); document.getElementById('modal-rumus').classList.remove('hidden'); }
+    function closeRumusModal() { playClickSound(); document.getElementById('modal-rumus').classList.add('hidden'); }
+
+    // ==================== LAB FISIKA 1: AYUNAN BANDUL ====================
+    const bandul = { L: 1.0, m: 0.5, g: 9.8, running: false, t: 0, angle: 0.5, prevAngle: 0.5, count: 0, graph: [] };
+
+    function updateBandulParams() {
+      bandul.L = parseFloat(document.getElementById('input-bandul-L').value);
+      bandul.m = parseFloat(document.getElementById('input-bandul-m').value);
+      bandul.g = parseFloat(document.getElementById('input-bandul-g').value);
+      document.getElementById('val-bandul-L').textContent = bandul.L.toFixed(1);
+      document.getElementById('val-bandul-m').textContent = bandul.m.toFixed(1);
+      document.getElementById('val-bandul-g').textContent = bandul.g.toFixed(1);
+      const T = 2 * Math.PI * Math.sqrt(bandul.L / bandul.g);
+      document.getElementById('out-bandul-T').textContent = T.toFixed(2);
+      document.getElementById('out-bandul-f').textContent = (1 / T).toFixed(2);
+    }
+
+    function toggleBandul() {
+      playClickSound();
+      bandul.running = !bandul.running;
+      document.getElementById('btn-bandul-toggle').textContent = bandul.running ? '⏸️ Jeda Ayunan' : '▶️ Mulai Ayunan';
+    }
+
+    function resetBandul() {
+      playClickSound();
+      bandul.running = false; bandul.t = 0; bandul.count = 0; bandul.graph = []; bandul.angle = 0.5;
+      document.getElementById('btn-bandul-toggle').textContent = '▶️ Mulai Ayunan';
+      document.getElementById('out-bandul-time').textContent = '0.0';
+      document.getElementById('out-bandul-count').textContent = '0';
+    }
+
+    function catatDataBandul() {
+      const T = document.getElementById('out-bandul-T').textContent;
+      const f = document.getElementById('out-bandul-f').textContent;
+      addJurnalEntry('Lab Fisika', 'Ayunan Bandul', `L=${bandul.L}m, m=${bandul.m}kg, g=${bandul.g}m/s² → T=${T}s, f=${f}Hz`);
+      completeMission('m1');
+    }
+
+    function drawBandul(dt) {
+      const canvas = document.getElementById('canvas-bandul');
+      const ctx = canvas.getContext('2d');
+      const w = canvas.width = canvas.clientWidth || 600;
+      const h = canvas.height;
+      ctx.clearRect(0, 0, w, h);
+
+      if (bandul.running) {
+        bandul.t += dt;
+        const omega = Math.sqrt(bandul.g / bandul.L);
+        bandul.prevAngle = bandul.angle;
+        bandul.angle = 0.55 * Math.cos(omega * bandul.t);
+        if (bandul.prevAngle < 0 && bandul.angle >= 0) bandul.count++;
+        bandul.graph.push(bandul.angle);
+        if (bandul.graph.length > 180) bandul.graph.shift();
+        document.getElementById('out-bandul-time').textContent = bandul.t.toFixed(1);
+        document.getElementById('out-bandul-count').textContent = bandul.count;
+      }
+
+      const pivotX = w / 2, pivotY = 40;
+      const lenPx = Math.min(230, 80 + bandul.L * 75);
+      const bobX = pivotX + Math.sin(bandul.angle) * lenPx;
+      const bobY = pivotY + Math.cos(bandul.angle) * lenPx;
+      const r = 12 + bandul.m * 8;
+
+      // Statif & garis vertikal
+      ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 4;
+      ctx.beginPath(); ctx.moveTo(pivotX - 70, pivotY); ctx.lineTo(pivotX + 70, pivotY); ctx.stroke();
+      ctx.setLineDash([5, 5]); ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(pivotX, pivotY); ctx.lineTo(pivotX, pivotY + 250); ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Tali & Beban
+      ctx.strokeStyle = '#0891b2'; ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.moveTo(pivotX, pivotY); ctx.lineTo(bobX, bobY); ctx.stroke();
+      ctx.fillStyle = '#06b6d4';
+      ctx.beginPath(); ctx.arc(bobX, bobY, r, 0, Math.PI * 2); ctx.fill();
+      ctx.strokeStyle = '#0e7490'; ctx.lineWidth = 2; ctx.stroke();
+
+      // Grafik
+      const gCanvas = document.getElementById('canvas-bandul-graph');
+      const gCtx = gCanvas.getContext('2d');
+      const gw = gCanvas.width = gCanvas.clientWidth || 600;
+      const gh = gCanvas.height;
+      gCtx.clearRect(0, 0, gw, gh);
+      gCtx.strokeStyle = '#cbd5e1'; gCtx.beginPath(); gCtx.moveTo(0, gh / 2); gCtx.lineTo(gw, gh / 2); gCtx.stroke();
+      gCtx.strokeStyle = '#06b6d4'; gCtx.lineWidth = 2; gCtx.beginPath();
+      bandul.graph.forEach((a, i) => {
+        const x = (i / 180) * gw;
+        const y = gh / 2 - a * 65;
+        if (i === 0) gCtx.moveTo(x, y); else gCtx.lineTo(x, y);
+      });
+      gCtx.stroke();
+    }
+
+    // ==================== LAB FISIKA 2: GELOMBANG ====================
+    const wave = { mode: 'transversal', A: 50, f: 2.0, v: 240, phase: 0 };
+
+    function setWaveMode(mode) {
+      playClickSound();
+      wave.mode = mode;
+      document.getElementById('btn-wave-trans').className = mode === 'transversal' ? 'px-3 py-1.5 rounded-xl text-xs font-bold bg-cyan-600 text-white' : 'px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-200 dark:bg-slate-700';
+      document.getElementById('btn-wave-long').className = mode === 'longitudinal' ? 'px-3 py-1.5 rounded-xl text-xs font-bold bg-cyan-600 text-white' : 'px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-200 dark:bg-slate-700';
+    }
+
+    function updateWaveParams() {
+      wave.A = parseFloat(document.getElementById('input-wave-A').value);
+      wave.f = parseFloat(document.getElementById('input-wave-f').value);
+      wave.v = parseFloat(document.getElementById('input-wave-v').value);
+      document.getElementById('val-wave-A').textContent = wave.A;
+      document.getElementById('val-wave-f').textContent = wave.f.toFixed(1);
+      document.getElementById('val-wave-v').textContent = wave.v;
+      document.getElementById('out-wave-lambda').textContent = (wave.v / wave.f).toFixed(0);
+      document.getElementById('out-wave-T').textContent = (1 / wave.f).toFixed(2);
+      if (audio.waveOsc && audio.wavePlaying) {
+        audio.waveOsc.frequency.setTargetAtTime(180 + wave.f * 95, audio.ctx.currentTime, 0.05);
+      }
+    }
+
+    function toggleWaveAudio() {
+      ensureAudioCtx();
+      const btn = document.getElementById('btn-wave-audio');
+      if (audio.wavePlaying) {
+        if (audio.waveOsc) { audio.waveOsc.stop(); audio.waveOsc.disconnect(); }
+        audio.wavePlaying = false;
+        btn.textContent = '🔊 Bunyikan Frekuensi';
+      } else {
+        if (state.muted) return showToast('Aktifkan tombol Suara di header dulu!');
+        const osc = audio.ctx.createOscillator();
+        const gain = audio.ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.value = 180 + wave.f * 95;
+        gain.gain.value = 0.06;
+        osc.connect(gain); gain.connect(audio.ctx.destination);
+        osc.start();
+        audio.waveOsc = osc; audio.waveGain = gain; audio.wavePlaying = true;
+        btn.textContent = '🔇 Hentikan Bunyi';
+        completeMission('m2');
+      }
+    }
+
+    function catatDataGelombang() {
+      const lam = (wave.v / wave.f).toFixed(0);
+      addJurnalEntry('Lab Fisika', `Gelombang ${wave.mode}`, `A=${wave.A}px, f=${wave.f}Hz, v=${wave.v}cm/s → λ=${lam}cm`);
+    }
+
+    function drawWave(dt) {
+      const canvas = document.getElementById('canvas-gelombang');
+      const ctx = canvas.getContext('2d');
+      const w = canvas.width = canvas.clientWidth || 600;
+      const h = canvas.height;
+      ctx.clearRect(0, 0, w, h);
+
+      wave.phase += dt * wave.f * Math.PI * 1.4;
+      const midY = h / 2;
+      const k = (2 * Math.PI) / Math.max(90, (wave.v / wave.f) * 1.8);
+
+      // Garis sumbu
+      ctx.strokeStyle = '#94a3b8'; ctx.setLineDash([4, 4]);
+      ctx.beginPath(); ctx.moveTo(0, midY); ctx.lineTo(w, midY); ctx.stroke();
+      ctx.setLineDash([]);
+
+      if (wave.mode === 'transversal') {
+        ctx.strokeStyle = '#06b6d4'; ctx.lineWidth = 3; ctx.beginPath();
+        for (let x = 0; x < w; x += 4) {
+          const y = midY - Math.sin(k * x - wave.phase) * wave.A;
+          if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+
+        // Partikel
+        for (let x = 20; x < w; x += 36) {
+          const y = midY - Math.sin(k * x - wave.phase) * wave.A;
+          ctx.fillStyle = '#0284c7';
+          ctx.beginPath(); ctx.arc(x, y, 5, 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.fillStyle = '#0e7490'; ctx.font = 'bold 12px Plus Jakarta Sans';
+        ctx.fillText('Bukit', 20, midY - wave.A - 12);
+        ctx.fillText('Lembah', 20, midY + wave.A + 20);
+      } else {
+        // Longitudinal (Slinky)
+        for (let i = 0; i < 48; i++) {
+          const baseX = 20 + (i / 47) * (w - 40);
+          const disp = Math.sin(k * baseX - wave.phase) * (wave.A * 0.25);
+          const x = baseX + disp;
+          ctx.strokeStyle = '#06b6d4'; ctx.lineWidth = 2.5;
+          ctx.beginPath(); ctx.ellipse(x, midY, 10, 48, 0, 0, Math.PI * 2); ctx.stroke();
+        }
+        ctx.fillStyle = '#0e7490'; ctx.font = 'bold 12px Plus Jakarta Sans';
+        ctx.fillText('Rapatan & Renggangan (Gelombang Longitudinal / Slinky)', 20, 30);
+      }
+    }
+
+    // ==================== LAB FISIKA 3: OPTIK ====================
+    let optikType = 'cekung';
+
+    function setOptikType(t) {
+      playClickSound();
+      optikType = t;
+      ['datar', 'cekung', 'cembung', 'lensa'].forEach(x => {
+        document.getElementById(`btn-optik-${x}`).className = x === t ? 'px-3 py-1.5 rounded-xl text-xs font-bold bg-cyan-600 text-white' : 'px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-200 dark:bg-slate-700';
+      });
+      updateOptik();
+    }
+
+    function updateOptik() {
+      const s = parseFloat(document.getElementById('input-optik-s').value);
+      let f = parseFloat(document.getElementById('input-optik-f').value);
+      document.getElementById('val-optik-s').textContent = s;
+      document.getElementById('val-optik-f').textContent = f;
+
+      let s2, M;
+      if (optikType === 'datar') {
+        s2 = -s;
+        M = 1.0;
+        document.getElementById('out-optik-s2').textContent = s2.toFixed(1);
+        document.getElementById('out-optik-M').textContent = M.toFixed(2);
+        document.getElementById('optik-badge-sifat').textContent = 'Sifat Bayangan: Maya, Tegak, Sama Besar';
+      } else {
+        const fSigned = optikType === 'cembung' ? -f : f;
+        s2 = (s === fSigned) ? 999 : (fSigned * s) / (s - fSigned);
+        M = Math.abs(s2 / s);
+        if (Math.abs(s2) > 500) {
+          document.getElementById('out-optik-s2').textContent = '∞';
+          document.getElementById('out-optik-M').textContent = '∞';
+          document.getElementById('optik-badge-sifat').textContent = 'Sifat Bayangan: Tidak terbentuk (di tak hingga)';
+        } else {
+          document.getElementById('out-optik-s2').textContent = s2.toFixed(1);
+          document.getElementById('out-optik-M').textContent = M.toFixed(2);
+          const nyata = s2 > 0 ? 'Nyata' : 'Maya';
+          const tegak = s2 > 0 ? 'Terbalik' : 'Tegak';
+          const ukuran = M > 1.05 ? 'Diperbesar' : M < 0.95 ? 'Diperkecil' : 'Sama Besar';
+          document.getElementById('optik-badge-sifat').textContent = `Sifat Bayangan: ${nyata}, ${tegak}, ${ukuran}`;
+        }
+      }
+
+      // Draw Optik
+      const canvas = document.getElementById('canvas-optik');
+      const ctx = canvas.getContext('2d');
+      const w = canvas.width = canvas.clientWidth || 600;
+      const h = canvas.height;
+      ctx.clearRect(0, 0, w, h);
+
+      const cx = w / 2, cy = h / 2, scale = 8;
+      // Sumbu utama
+      ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(0, cy); ctx.lineTo(w, cy); ctx.stroke();
+
+      const mirrorTop = cy - 110, mirrorBot = cy + 110;
+      const labelMap = { datar: 'Cermin Datar', cekung: 'Cermin Cekung', cembung: 'Cermin Cembung', lensa: 'Lensa Cembung' };
+      ctx.fillStyle = '#0891b2'; ctx.font = 'bold 11px Plus Jakarta Sans';
+      ctx.fillText(labelMap[optikType], cx - 40, mirrorTop - 12);
+
+      // Gambar Cermin / Lensa sesuai bentuk asli
+      ctx.strokeStyle = '#0891b2'; ctx.lineWidth = 4;
+      if (optikType === 'datar') {
+        ctx.beginPath(); ctx.moveTo(cx, mirrorTop); ctx.lineTo(cx, mirrorBot); ctx.stroke();
+        // Arsiran belakang (kanan)
+        ctx.strokeStyle = '#64748b'; ctx.lineWidth = 1.5;
+        for (let y = mirrorTop; y <= mirrorBot; y += 10) {
+          ctx.beginPath(); ctx.moveTo(cx, y); ctx.lineTo(cx + 9, y + 6); ctx.stroke();
+        }
+      } else if (optikType === 'cekung') {
+        // Melengkung ke dalam (menghadap kiri/benda)
+        ctx.beginPath();
+        ctx.moveTo(cx - 18, mirrorTop);
+        ctx.quadraticCurveTo(cx + 22, cy, cx - 18, mirrorBot);
+        ctx.stroke();
+        // Arsiran di belakang (kanan)
+        ctx.strokeStyle = '#64748b'; ctx.lineWidth = 1.5;
+        for (let t = 0; t <= 1; t += 0.06) {
+          const x = (1 - t) * (1 - t) * (cx - 18) + 2 * (1 - t) * t * (cx + 22) + t * t * (cx - 18);
+          const y = (1 - t) * (1 - t) * mirrorTop + 2 * (1 - t) * t * cy + t * t * mirrorBot;
+          ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + 9, y + 5); ctx.stroke();
+        }
+      } else if (optikType === 'cembung') {
+        // Melengkung ke luar (menghadap kiri/benda)
+        ctx.beginPath();
+        ctx.moveTo(cx + 18, mirrorTop);
+        ctx.quadraticCurveTo(cx - 22, cy, cx + 18, mirrorBot);
+        ctx.stroke();
+        // Arsiran di belakang (kanan)
+        ctx.strokeStyle = '#64748b'; ctx.lineWidth = 1.5;
+        for (let t = 0; t <= 1; t += 0.06) {
+          const x = (1 - t) * (1 - t) * (cx + 18) + 2 * (1 - t) * t * (cx - 22) + t * t * (cx + 18);
+          const y = (1 - t) * (1 - t) * mirrorTop + 2 * (1 - t) * t * cy + t * t * mirrorBot;
+          ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + 9, y + 5); ctx.stroke();
+        }
+      } else {
+        // Lensa cembung
+        ctx.fillStyle = 'rgba(6,182,212,0.18)';
+        ctx.beginPath();
+        ctx.moveTo(cx, mirrorTop);
+        ctx.quadraticCurveTo(cx + 22, cy, cx, mirrorBot);
+        ctx.quadraticCurveTo(cx - 22, cy, cx, mirrorTop);
+        ctx.fill(); ctx.stroke();
+      }
+
+      // Titik Fokus (F) & Pusat Kelengkungan (M)
+      const fPx = f * scale;
+      if (optikType !== 'datar') {
+        ctx.fillStyle = '#ef4444';
+        if (optikType === 'cekung' || optikType === 'lensa') {
+          ctx.beginPath(); ctx.arc(cx - fPx, cy, 4, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.arc(cx - 2 * fPx, cy, 4, 0, Math.PI * 2); ctx.fill();
+          ctx.fillText('F', cx - fPx - 4, cy + 16);
+          ctx.fillText('M', cx - 2 * fPx - 5, cy + 16);
+        }
+        if (optikType === 'cembung' || optikType === 'lensa') {
+          ctx.beginPath(); ctx.arc(cx + fPx, cy, 4, 0, Math.PI * 2); ctx.fill();
+          ctx.beginPath(); ctx.arc(cx + 2 * fPx, cy, 4, 0, Math.PI * 2); ctx.fill();
+          ctx.fillText('F', cx + fPx - 4, cy + 16);
+          ctx.fillText('M', cx + 2 * fPx - 5, cy + 16);
+        }
+      }
+
+      // Benda (panah hijau)
+      const objX = cx - s * scale, objH = 55;
+      ctx.strokeStyle = '#10b981'; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(objX, cy); ctx.lineTo(objX, cy - objH); ctx.stroke();
+      ctx.fillStyle = '#10b981';
+      ctx.beginPath(); ctx.moveTo(objX, cy - objH - 6); ctx.lineTo(objX - 5, cy - objH + 4); ctx.lineTo(objX + 5, cy - objH + 4); ctx.closePath(); ctx.fill();
+      ctx.fillText('Benda', objX - 18, cy - objH - 12);
+
+      // Bayangan
+      if (Math.abs(s2) < 500) {
+        const imgX = optikType === 'lensa' ? cx + s2 * scale : cx - s2 * scale;
+        const imgH = (s2 > 0 ? 1 : -1) * Math.min(110, objH * M);
+        ctx.strokeStyle = '#f59e0b'; ctx.lineWidth = 3;
+        ctx.setLineDash(s2 < 0 ? [5, 4] : []);
+        ctx.beginPath(); ctx.moveTo(imgX, cy); ctx.lineTo(imgX, cy + imgH); ctx.stroke();
+        ctx.setLineDash([]);
+        ctx.fillStyle = '#d97706'; ctx.fillText('Bayangan', imgX - 24, cy + imgH + (imgH > 0 ? 15 : -8));
+
+        // Sinar istimewa
+        ctx.strokeStyle = 'rgba(239,68,68,0.65)'; ctx.lineWidth = 1.6;
+        ctx.beginPath(); ctx.moveTo(objX, cy - objH); ctx.lineTo(cx, cy - objH); ctx.lineTo(imgX, cy + imgH); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(objX, cy - objH); ctx.lineTo(cx, cy); ctx.lineTo(imgX, cy + imgH); ctx.stroke();
+      }
+    }
+
+    function catatDataOptik() {
+      const sifat = document.getElementById('optik-badge-sifat').textContent;
+      addJurnalEntry('Lab Fisika', `Optik (${optikType})`, sifat);
+    }
+
+    // ==================== LAB KIMIA 1: PEMISAHAN CAMPURAN ====================
+    const kimia = { type: 'filtrasi', running: false, progress: 0 };
+    const kimiaInfo = {
+      filtrasi: { title: 'Filtrasi (Penyaringan)', residu: 'Pasir tertahan di kertas saring.', filtrat: 'Air jernih menetes ke gelas kimia.', prinsip: 'Perbedaan ukuran partikel.' },
+      distilasi: { title: 'Distilasi / Penguapan', residu: 'Kristal garam tertinggal di labu.', filtrat: 'Air murni (distilat) mengembun.', prinsip: 'Perbedaan titik didih zat.' },
+      kromatografi: { title: 'Kromatografi Kertas', residu: 'Pelarut merambat naik.', filtrat: 'Pita warna tinta terpisah (merah, biru, kuning).', prinsip: 'Perbedaan kecepatan merambat zat.' },
+      sublimasi: { title: 'Sublimasi', residu: 'Pasir tetap di dasar gelas.', filtrat: 'Kapur barus menyublim jadi kristal di penutup es.', prinsip: 'Perubahan wujud padat langsung ke gas.' }
+    };
+
+    function setKimiaMix(t) {
+      playClickSound();
+      kimia.type = t; kimia.running = false; kimia.progress = 0;
+      ['filtrasi', 'distilasi', 'kromatografi', 'sublimasi'].forEach(x => {
+        document.getElementById(`btn-mix-${x}`).className = x === t ? 'px-3 py-1.5 rounded-xl text-xs font-bold bg-emerald-600 text-white' : 'px-3 py-1.5 rounded-xl text-xs font-bold bg-slate-200 dark:bg-slate-700';
+      });
+      const info = kimiaInfo[t];
+      document.getElementById('kimia-detail-box').innerHTML = `
+        <div><b>Metode:</b> ${info.title}</div>
+        <div><b>Prinsip:</b> ${info.prinsip}</div>
+        <div><b>Residu:</b> ${info.residu}</div>
+        <div><b>Hasil:</b> ${info.filtrat}</div>`;
+      document.getElementById('kimia-progress-bar').style.width = '0%';
+      document.getElementById('kimia-status-text').textContent = 'Siap menjalankan proses pemisahan.';
+      drawKimia();
+    }
+
+    function startKimiaProcess() {
+      playDropSound();
+      kimia.running = true;
+      if (kimia.progress >= 100) kimia.progress = 0;
+    }
+
+    function resetKimiaProcess() {
+      playClickSound();
+      kimia.running = false; kimia.progress = 0;
+      document.getElementById('kimia-progress-bar').style.width = '0%';
+      document.getElementById('kimia-status-text').textContent = 'Proses direset.';
+    }
+
+    function catatDataKimia() {
+      const info = kimiaInfo[kimia.type];
+      addJurnalEntry('Lab Kimia', info.title, `Hasil: ${info.filtrat}`);
+    }
+
+    function drawKimia(dt = 0) {
+      const canvas = document.getElementById('canvas-kimia');
+      const ctx = canvas.getContext('2d');
+      const w = canvas.width = canvas.clientWidth || 600;
+      const h = canvas.height;
+      ctx.clearRect(0, 0, w, h);
+
+      if (kimia.running) {
+        kimia.progress = Math.min(100, kimia.progress + dt * 28);
+        document.getElementById('kimia-progress-bar').style.width = `${kimia.progress}%`;
+        document.getElementById('kimia-status-text').textContent = `Memproses... ${Math.round(kimia.progress)}%`;
+        if (kimia.progress >= 100) {
+          kimia.running = false;
+          document.getElementById('kimia-status-text').textContent = '✅ Pemisahan campuran selesai!';
+          completeMission('m3');
+        }
+      }
+
+      const cx = w / 2, p = kimia.progress / 100;
+      if (kimia.type === 'filtrasi') {
+        // Corong
+        ctx.strokeStyle = '#64748b'; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.moveTo(cx - 55, 60); ctx.lineTo(cx + 55, 60); ctx.lineTo(cx + 10, 150); ctx.lineTo(cx - 10, 150); ctx.closePath(); ctx.stroke();
+        // Pasir (residu)
+        ctx.fillStyle = '#d97706';
+        ctx.fillRect(cx - 28, 100, 56, 18 * p + 6);
+        // Gelas bawah & filtrat
+        ctx.strokeStyle = '#475569'; ctx.strokeRect(cx - 60, 190, 120, 100);
+        ctx.fillStyle = 'rgba(56,189,248,0.65)';
+        ctx.fillRect(cx - 58, 288 - 70 * p, 116, 70 * p);
+        if (kimia.running) {
+          ctx.fillStyle = '#38bdf8';
+          ctx.beginPath(); ctx.arc(cx, 160 + ((kimia.progress * 3) % 40), 4, 0, Math.PI * 2); ctx.fill();
+        }
+      } else if (kimia.type === 'distilasi') {
+        ctx.strokeStyle = '#475569'; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.arc(cx - 90, 190, 55, 0, Math.PI * 2); ctx.stroke();
+        ctx.fillStyle = 'rgba(16,185,129,0.5)';
+        ctx.beginPath(); ctx.arc(cx - 90, 190, 48, 0.2, Math.PI - 0.2); ctx.fill();
+        ctx.strokeRect(cx + 60, 190, 90, 90);
+        ctx.fillStyle = 'rgba(56,189,248,0.65)';
+        ctx.fillRect(cx + 62, 278 - 65 * p, 86, 65 * p);
+        ctx.beginPath(); ctx.moveTo(cx - 55, 145); ctx.lineTo(cx + 105, 145); ctx.lineTo(cx + 105, 190); ctx.stroke();
+      } else if (kimia.type === 'kromatografi') {
+        ctx.fillStyle = '#f8fafc'; ctx.strokeStyle = '#94a3b8';
+        ctx.fillRect(cx - 55, 50, 110, 220); ctx.strokeRect(cx - 55, 50, 110, 220);
+        const colors = ['#ef4444', '#f59e0b', '#3b82f6'];
+        colors.forEach((c, i) => {
+          ctx.fillStyle = c;
+          ctx.fillRect(cx - 35 + i * 25, 220 - p * (50 + i * 48), 18, 22);
+        });
+      } else {
+        ctx.strokeStyle = '#475569'; ctx.lineWidth = 3; ctx.strokeRect(cx - 60, 110, 120, 150);
+        ctx.fillStyle = '#d97706'; ctx.fillRect(cx - 56, 235, 112, 22);
+        ctx.fillStyle = 'rgba(226,232,240,0.8)';
+        for (let i = 0; i < 6; i++) {
+          ctx.beginPath(); ctx.arc(cx - 35 + i * 14, 120 + (1 - p) * 20, 5 + p * 3, 0, Math.PI * 2); ctx.fill();
+        }
+      }
+    }
+
+    // ==================== LAB KIMIA 2: RAKIT MOLEKUL & PERIODIK ====================
+    let atoms = [];
+    const periodicData = [
+      { sym: 'H', name: 'Hidrogen', cat: 'Nonlogam', info: 'Gas paling ringan, penyusun air.' },
+      { sym: 'C', name: 'Karbon', cat: 'Nonlogam', info: 'Penyusun inti senyawa organik.' },
+      { sym: 'N', name: 'Nitrogen', cat: 'Nonlogam', info: '78% atmosfer bumi.' },
+      { sym: 'O', name: 'Oksigen', cat: 'Nonlogam', info: 'Dibutuhkan untuk bernapas.' },
+      { sym: 'Na', name: 'Natrium', cat: 'Logam', info: 'Logam alkali lunak & reaktif.' },
+      { sym: 'Cl', name: 'Klorin', cat: 'Nonlogam', info: 'Penyusun garam dapur (NaCl).' },
+      { sym: 'Si', name: 'Silikon', cat: 'Metaloid', info: 'Semi-logam untuk chip komputer.' },
+      { sym: 'Fe', name: 'Besi', cat: 'Logam', info: 'Logam kuat untuk konstruksi.' },
+      { sym: 'Cu', name: 'Tembaga', cat: 'Logam', info: 'Penghantar listrik yang baik.' }
+    ];
+
+    function renderPeriodicTable() {
+      const wrap = document.getElementById('mini-periodic-table');
+      wrap.innerHTML = periodicData.map(el => {
+        const bg = el.cat === 'Logam' ? 'bg-amber-100 text-amber-800 border-amber-300' : el.cat === 'Metaloid' ? 'bg-purple-100 text-purple-800 border-purple-300' : 'bg-emerald-100 text-emerald-800 border-emerald-300';
+        return `<button onclick="showPeriodicInfo('${el.sym}')" class="p-2 rounded-xl border font-extrabold text-sm ${bg}">${el.sym}</button>`;
+      }).join('');
+    }
+
+    function showPeriodicInfo(sym) {
+      playClickSound();
+      const el = periodicData.find(x => x.sym === sym);
+      document.getElementById('periodic-info').innerHTML = `<b>${el.name} (${el.sym})</b> • ${el.cat}<br>${el.info}`;
+    }
+
+    function addAtom(sym) {
+      playClickSound();
+      atoms.push(sym);
+      renderWorkspace();
+    }
+
+    function clearMolecule() {
+      playClickSound();
+      atoms = [];
+      renderWorkspace();
+      document.getElementById('molecule-result').classList.add('hidden');
+    }
+
+    function renderWorkspace() {
+      const wrap = document.getElementById('molecule-workspace');
+      if (atoms.length === 0) {
+        wrap.innerHTML = '<span class="text-xs text-slate-400">Klik tombol atom di atas untuk mulai merakit senyawa...</span>';
+        return;
+      }
+      wrap.innerHTML = atoms.map(a => `<div class="w-11 h-11 rounded-full bg-emerald-500 text-white font-extrabold flex items-center justify-center shadow">${a}</div>`).join('');
+    }
+
+    function checkMolecule() {
+      const counts = {};
+      atoms.forEach(a => counts[a] = (counts[a] || 0) + 1);
+      const key = Object.keys(counts).sort().map(k => `${k}${counts[k]}`).join('');
+      const recipes = {
+        H2O1: { name: 'Air (H₂O)', desc: 'Senyawa kovalen esensial bagi kehidupan.' },
+        C1O2: { name: 'Karbon Dioksida (CO₂)', desc: 'Gas hasil pernapasan, bahan fotosintesis.' },
+        H3N1: { name: 'Amonia (NH₃)', desc: 'Digunakan sebagai bahan baku pupuk.' },
+        Cl1Na1: { name: 'Garam Dapur (NaCl)', desc: 'Senyawa ionik dari logam Na dan nonlogam Cl.' },
+        C1H4: { name: 'Metana (CH₄)', desc: 'Komponen utama gas alam (biogas).' }
+      };
+      const box = document.getElementById('molecule-result');
+      box.classList.remove('hidden');
+      if (recipes[key]) {
+        box.innerHTML = `✅ <b>Berhasil!</b> Kamu merakit <b>${recipes[key].name}</b>.<br>${recipes[key].desc}`;
+        playChimeSound();
+        completeMission('m4');
+        addJurnalEntry('Lab Kimia', 'Rakit Molekul', `Berhasil merakit ${recipes[key].name}`);
+      } else {
+        box.innerHTML = `❌ Kombinasi atom belum cocok dengan target (H₂O, CO₂, NH₃, NaCl, CH₄). Coba lagi!`;
+      }
+    }
+
+    // ==================== LAB KEBUMIAN 1: LAPISAN BUMI ====================
+    const bumiLayers = [
+      { id: 'kerak', name: 'Kerak Bumi', color: '#3b82f6', depth: '0 – 70 km', temp: '± 20°C – 400°C', state: 'Padat', desc: 'Lapisan terluar tempat kita tinggal dan lempeng tektonik berada.' },
+      { id: 'mantelAtas', name: 'Mantel Atas', color: '#f59e0b', depth: '70 – 660 km', temp: '± 1.000°C', state: 'Padat elastis', desc: 'Tempat arus konveksi magma penggerak lempeng bumi.' },
+      { id: 'mantelBawah', name: 'Mantel Bawah', color: '#ea580c', depth: '660 – 2.900 km', temp: '± 2.500°C', state: 'Padat', desc: 'Lapisan silikat paling tebal penyusun volume bumi.' },
+      { id: 'intiLuar', name: 'Inti Luar', color: '#dc2626', depth: '2.900 – 5.150 km', temp: '± 4.500°C', state: 'Cair', desc: 'Terbuat dari besi dan nikel cair, menghasilkan medan magnet bumi.' },
+      { id: 'intiDalam', name: 'Inti Dalam', color: '#fef08a', depth: '5.150 – 6.371 km', temp: '± 5.500°C', state: 'Padat', desc: 'Pusat bumi yang sangat panas namun tetap padat akibat tekanan ekstrem.' }
+    ];
+    let selectedLayer = 'kerak';
+
+    function initBumiLayers() {
+      document.getElementById('bumi-layer-buttons').innerHTML = bumiLayers.map(l =>
+        `<button onclick="selectBumiLayer('${l.id}')" class="px-2.5 py-1.5 rounded-xl text-[11px] font-bold bg-slate-100 dark:bg-slate-700 hover:bg-amber-200 transition">${l.name}</button>`
+      ).join('');
+      selectBumiLayer('kerak');
+    }
+
+    function selectBumiLayer(id) {
+      selectedLayer = id;
+      const l = bumiLayers.find(x => x.id === id);
+      document.getElementById('bumi-layer-info').innerHTML = `
+        <div class="text-sm font-extrabold text-amber-700 dark:text-amber-300">${l.name}</div>
+        <div><b>Kedalaman:</b> ${l.depth}</div>
+        <div><b>Suhu:</b> ${l.temp} | <b>Wujud:</b> ${l.state}</div>
+        <p class="pt-1">${l.desc}</p>`;
+      drawBumi();
+    }
+
+    function updateBumiDepth() {
+      const d = parseInt(document.getElementById('input-bumi-depth').value, 10);
+      document.getElementById('val-bumi-depth').textContent = d;
+      const layer = d < 70 ? 'kerak' : d < 660 ? 'mantelAtas' : d < 2900 ? 'mantelBawah' : d < 5150 ? 'intiLuar' : 'intiDalam';
+      selectBumiLayer(layer);
+      document.getElementById('out-bumi-depth-layer').textContent = `Posisi: ${bumiLayers.find(x => x.id === layer).name}`;
+    }
+
+    function drawBumi() {
+      const canvas = document.getElementById('canvas-bumi');
+      const ctx = canvas.getContext('2d');
+      const w = canvas.width = canvas.clientWidth || 600;
+      const h = canvas.height;
+      ctx.clearRect(0, 0, w, h);
+      const cx = w / 2, cy = h / 2;
+      const radii = [140, 122, 92, 62, 32];
+      bumiLayers.forEach((l, i) => {
+        ctx.fillStyle = l.color;
+        ctx.beginPath(); ctx.arc(cx, cy, radii[i], 0, Math.PI * 2); ctx.fill();
+        if (l.id === selectedLayer) {
+          ctx.strokeStyle = '#ffffff'; ctx.lineWidth = 4; ctx.stroke();
+        }
+      });
+    }
+
+    // ==================== LAB KEBUMIAN 2: TEKTONIK & SEISMOGRAF ====================
+    const tek = { type: 'konvergen', running: false, speed: 5, offset: 0, mag: 0, seismo: [] };
+
+    // ==================== TUGAS PRAKTIKUM INTERAKTIF ====================
+    const tugasData = {
+      bandul: [
+        { q: 'Besaran apa yang paling memengaruhi periode (T) ayunan bandul?', opts: ['Massa bandul', 'Panjang tali (L)', 'Warna bandul'], ans: 1, exp: 'T = 2π√(L/g), sehingga periode hanya dipengaruhi panjang tali dan gravitasi.' },
+        { q: 'Jika panjang tali diperbesar 4 kali, maka periode bandul menjadi...', opts: ['2 kali lebih besar', 'Tetap sama', '4 kali lebih kecil'], ans: 0, exp: 'Karena L berada di dalam akar kuadrat, √4 = 2 kali.' }
+      ],
+      gelombang: [
+        { q: 'Arah getar tegak lurus arah rambat terjadi pada gelombang...', opts: ['Longitudinal', 'Transversal', 'Bunyi di udara'], ans: 1, exp: 'Gelombang transversal memiliki bukit dan lembah.' },
+        { q: 'Jika f = 2 Hz dan cepat rambat v = 240 cm/s, panjang gelombangnya (λ) adalah...', opts: ['120 cm', '480 cm', '60 cm'], ans: 0, exp: 'λ = v / f = 240 / 2 = 120 cm.' }
+      ],
+      optik: [
+        { q: 'Cermin yang selalu menghasilkan bayangan maya, tegak, dan diperkecil adalah...', opts: ['Cermin Cekung', 'Cermin Cembung', 'Cermin Datar'], ans: 1, exp: 'Cermin cembung memiliki sifat menyebarkan sinar (divergen), dipakai pada spion.' },
+        { q: 'Bayangan pada cermin datar bersifat...', opts: ['Nyata dan terbalik', 'Maya, tegak, sama besar', 'Maya dan diperbesar'], ans: 1, exp: 'Jarak bayangan sama dengan jarak benda (s\' = -s).' }
+      ],
+      kimia: [
+        { q: 'Metode paling tepat untuk memisahkan air dan garam laut adalah...', opts: ['Filtrasi', 'Distilasi / Penguapan', 'Kromatografi'], ans: 1, exp: 'Garam larut dalam air sehingga harus dipisahkan berdasarkan perbedaan titik didih.' },
+        { q: 'Zat yang tertahan di kertas saring saat proses filtrasi disebut...', opts: ['Filtrat', 'Residu', 'Distilat'], ans: 1, exp: 'Residu adalah padatan yang tersaring, sedangkan filtrat adalah cairannya.' }
+      ],
+      molekul: [
+        { q: 'Rumus kimia untuk senyawa air yang terdiri dari 2 atom H dan 1 atom O adalah...', opts: ['H₂O', 'CO₂', 'NaCl'], ans: 0, exp: 'Dua Hidrogen (H) dan satu Oksigen (O) membentuk molekul air.' },
+        { q: 'Unsur Besi (Fe) dan Tembaga (Cu) termasuk golongan...', opts: ['Nonlogam', 'Logam', 'Metaloid'], ans: 1, exp: 'Keduanya bersifat konduktor listrik dan panas yang baik.' }
+      ],
+      bumi: [
+        { q: 'Lapisan bumi yang berbentuk cair dan menghasilkan medan magnet bumi adalah...', opts: ['Kerak Bumi', 'Inti Luar', 'Inti Dalam'], ans: 1, exp: 'Inti luar tersusun dari besi dan nikel cair.' },
+        { q: 'Lapisan tempat lempeng tektonik dan makhluk hidup berada disebut...', opts: ['Mantel Bawah', 'Kerak Bumi', 'Inti Dalam'], ans: 1, exp: 'Kerak bumi (0–70 km) adalah lapisan terluar yang padat.' }
+      ],
+      tektonik: [
+        { q: 'Batas lempeng yang saling bertumbukan dan membentuk pegunungan/palung disebut...', opts: ['Divergen', 'Konvergen', 'Transform'], ans: 1, exp: 'Konvergen terjadi saat dua lempeng saling mendekat dan bertumbukan.' },
+        { q: 'Alat untuk mencatat getaran gelombang gempa bumi adalah...', opts: ['Seismograf', 'Barometer', 'Termometer'], ans: 0, exp: 'Seismograf merekam kekuatan (magnitudo) getaran bumi.' }
+      ]
+    };
+    const tugasStatus = {};
+
+    function renderTugas(key, elId) {
+      const wrap = document.getElementById(elId);
+      if (!wrap) return;
+      const list = tugasData[key];
+      const doneCount = list.filter((_, i) => tugasStatus[`${key}-${i}`] === true).length;
+      wrap.innerHTML = `
+        <div class="bg-white dark:bg-slate-800 rounded-3xl border border-indigo-200 dark:border-indigo-800/50 p-4 space-y-3">
+          <div class="flex items-center justify-between">
+            <h4 class="font-bold text-xs text-indigo-700 dark:text-indigo-300">✅ Tugas Praktikum</h4>
+            <span class="px-2 py-0.5 rounded-lg bg-indigo-100 dark:bg-indigo-900/50 text-indigo-700 dark:text-indigo-300 text-[10px] font-bold">${doneCount}/${list.length} Selesai</span>
+          </div>
+          ${list.map((item, idx) => {
+            const k = `${key}-${idx}`;
+            const st = tugasStatus[k];
+            return `
+              <div class="p-3 rounded-2xl bg-slate-50 dark:bg-slate-900/60 border border-slate-200 dark:border-slate-700 space-y-2 text-xs">
+                <div class="font-semibold">${idx + 1}. ${item.q}</div>
+                <div class="flex flex-col gap-1.5">
+                  ${item.opts.map((opt, oi) => `
+                    <button onclick="answerTugas('${key}', ${idx}, ${oi}, '${elId}')" class="text-left px-2.5 py-1.5 rounded-xl border transition text-[11px] font-medium ${st === true && oi === item.ans ? 'bg-emerald-100 border-emerald-400 text-emerald-800 font-bold' : 'bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 hover:border-indigo-400'}">
+                      ${opt}
+                    </button>
+                  `).join('')}
+                </div>
+                ${st === true ? `<div class="text-[11px] text-emerald-600 font-semibold">🎉 Benar! ${item.exp}</div>` : st === false ? `<div class="text-[11px] text-rose-500 font-semibold">❌ Belum tepat, coba lagi!</div>` : ''}
+              </div>
+            `;
+          }).join('')}
+        </div>`;
+    }
+
+    function answerTugas(key, idx, oi, elId) {
+      const k = `${key}-${idx}`;
+      const correct = tugasData[key][idx].ans === oi;
+      if (correct) {
+        if (tugasStatus[k] !== true) {
+          tugasStatus[k] = true;
+          addXP(15, 'Tugas praktikum terjawab benar!');
+        }
+      } else {
+        tugasStatus[k] = false;
+        playClickSound();
+      }
+      renderTugas(key, elId);
+    }
+
+    // ==================== LOOP ANIMASI UTAMA ====================
+    let lastTime = performance.now();
+    function mainLoop(now) {
+      const dt = Math.min(0.05, (now - lastTime) / 1000);
+      lastTime = now;
+      if (!document.getElementById('view-fisika').classList.contains('hidden')) {
+        if (!document.getElementById('panel-fisika-bandul').classList.contains('hidden')) drawBandul(dt);
+        if (!document.getElementById('panel-fisika-gelombang').classList.contains('hidden')) drawWave(dt);
+      }
+      if (!document.getElementById('view-kimia').classList.contains('hidden')) {
+        if (!document.getElementById('panel-kimia-pemisahan').classList.contains('hidden')) drawKimia(dt);
+      }
+      if (!document.getElementById('view-bumi').classList.contains('hidden')) {
+        if (!document.getElementById('panel-bumi-tektonik').classList.contains('hidden')) drawTektonik(dt);
+      }
+      requestAnimationFrame(mainLoop);
+    }
+
+    window.addEventListener('load', () => {
+      updateBandulParams();
+      updateWaveParams();
+      updateOptik();
+      setKimiaMix('filtrasi');
+      renderPeriodicTable();
+      initBumiLayers();
+      renderLKPD('bandul', 'lkpd-bandul');
+      renderLKPD('gelombang', 'lkpd-gelombang');
+      renderLKPD('optik', 'lkpd-optik');
+      renderLKPD('kimia', 'lkpd-kimia');
+      renderLKPD('tektonik', 'lkpd-tektonik');
+      renderTugas('bandul', 'tugas-bandul');
+      renderTugas('gelombang', 'tugas-gelombang');
+      renderTugas('optik', 'tugas-optik');
+      renderTugas('kimia', 'tugas-kimia');
+      renderTugas('molekul', 'tugas-molekul');
+      renderTugas('bumi', 'tugas-bumi');
+      renderTugas('tektonik', 'tugas-tektonik');
+      renderMissions();
+      renderJurnal();
+      updateGamificationUI();
+      requestAnimationFrame(mainLoop);
+    });
+  </script>
+</body>
+</html>
